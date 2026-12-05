@@ -1175,6 +1175,8 @@
             });
 
             const dataValues = plotPoints.map(p => p.val);
+            const curveBase = globalInitialCapital + Object.values(cashFlows).flat().reduce((s, r) => s + (r.type === 'deposit' ? r.amount : r.type === 'withdrawal' ? -r.amount : 0), 0);
+            window._curveBase = curveBase;
             const max = Math.max(...dataValues, curveMode === 'pnl' ? 10 : globalInitialCapital * 1.05);
             const min = Math.min(...dataValues, curveMode === 'pnl' ? -10 : globalInitialCapital * 0.95);
             const range = (max - min) || 1;
@@ -1194,9 +1196,9 @@
                 const gridVal = max - (range / gridRows) * i;
                 let pctVal = 0;
                 if (curveMode === 'pnl') {
-                    pctVal = globalInitialCapital > 0 ? (gridVal / globalInitialCapital) * 100 : 0;
+                    pctVal = curveBase > 0 ? (gridVal / curveBase) * 100 : 0;
                 } else {
-                    pctVal = globalInitialCapital > 0 ? ((gridVal - globalInitialCapital) / globalInitialCapital) * 100 : 0;
+                    pctVal = curveBase > 0 ? ((gridVal - curveBase) / curveBase) * 100 : 0;
                 }
                 const pctStr = (pctVal >= 0 ? '+' : '') + pctVal.toFixed(1) + '%';
 
@@ -1205,7 +1207,7 @@
             }
             ctx.setLineDash([]);
 
-            const zeroVal = curveMode === 'pnl' ? 0 : globalInitialCapital;
+            const zeroVal = curveMode === 'pnl' ? 0 : curveBase;
             if (zeroVal >= min && zeroVal <= max) {
                 const zeroY = paddingTop + chartHeight - ((zeroVal - min) / range) * chartHeight;
                 ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
@@ -1261,7 +1263,8 @@
             ctx.fillStyle = p.val >= g.zeroVal ? '#059669' : '#e11d48'; ctx.fill();
             ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
             if (tip) {
-                const pct = globalInitialCapital > 0 ? (curveMode === 'pnl' ? (p.val / globalInitialCapital) * 100 : ((p.val - globalInitialCapital) / globalInitialCapital) * 100) : 0;
+                const base = window._curveBase || globalInitialCapital;
+                const pct = base > 0 ? (curveMode === 'pnl' ? (p.val / base) * 100 : ((p.val - base) / base) * 100) : 0;
                 const valStr = (p.val < 0 ? '-$' : '$') + Math.abs(p.val).toFixed(2);
                 tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
                 tip.classList.remove('hidden');
