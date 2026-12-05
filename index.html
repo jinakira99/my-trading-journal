@@ -50,6 +50,8 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
         .cal-day-profit { background-color: #10b981; color: #ffffff; border: 1px solid #059669; }
+        .cal-pnl { font-size: clamp(10px, 3vw, 14px); white-space: nowrap; }
+        .cal-pct { font-size: clamp(9px, 2.7vw, 12px); white-space: nowrap; }
         .cal-day-loss { background-color: #f43f5e; color: #ffffff; border: 1px solid #e11d48; }
         .cal-day-empty { background-color: #f8fafc; color: #64748b; border: 1px solid #f1f5f9; }
 
@@ -978,12 +980,13 @@
                 runningBalance = startOfDayBalance + pnl;
 
                 const dayCell = document.createElement('div');
-                dayCell.className = "cal-day-box rounded-lg p-1.5 flex flex-col justify-between shadow-2xs font-sans";
+                dayCell.className = "cal-day-box rounded-lg p-1 flex flex-col justify-between shadow-2xs font-sans overflow-hidden";
                 dayCell.onclick = () => openCashFlowModal(dayString);
 
+                const fmtCash = (v) => v >= 1000 ? '$' + (v/1000).toFixed(1) + 'K' : (v >= 100 ? '$' + v.toFixed(1) : '$' + v.toFixed(2));
                 let cashBadgeHTML = '';
-                if (dayDeposit > 0) cashBadgeHTML += `<span class="text-[10px] bg-blue-500 text-white font-bold px-1 rounded">+$${dayDeposit}</span>`;
-                if (dayWithdrawal > 0) cashBadgeHTML += `<span class="text-[10px] bg-rose-500 text-white font-bold px-1 rounded">-$${dayWithdrawal}</span>`;
+                if (dayDeposit > 0) cashBadgeHTML += `<div class="mt-0.5"><span class="text-[9px] bg-blue-500 text-white font-bold px-1 py-px rounded whitespace-nowrap">+${fmtCash(dayDeposit)}</span></div>`;
+                if (dayWithdrawal > 0) cashBadgeHTML += `<div class="mt-0.5"><span class="text-[9px] bg-rose-500 text-white font-bold px-1 py-px rounded whitespace-nowrap">-${fmtCash(dayWithdrawal)}</span></div>`;
                 const dayEvents = econEventsFor(dayString);
                 const eventBadgeHTML = dayEvents.length > 0 ? `<span onclick="event.stopPropagation(); openEventPopup('${dayString}')" title="경제지표 보기" class="text-[13px] leading-none cursor-pointer">⭐</span>` : '';
 
@@ -993,11 +996,11 @@
                         dayCell.innerHTML = `
                             <div class="flex items-center justify-between">
                                 <span class="text-sm font-black opacity-90 leading-none">${d}</span>
-                                <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
+                                <div class="flex gap-0.5 items-center">${eventBadgeHTML}</div>
                             </div>
                             <div class="text-center my-auto">
-                                <div class="text-sm font-black tracking-tight leading-tight">+$${pnl >= 1000 ? (pnl/1000).toFixed(1) + 'K' : pnl.toFixed(1)}</div>
-                                <div class="text-xs font-bold opacity-90 leading-none">+${pct.toFixed(1)}%</div>
+                                <div class="cal-pnl font-black tracking-tight leading-tight">+$${pnl >= 1000 ? (pnl/1000).toFixed(1) + 'K' : pnl.toFixed(1)}</div>
+                                <div class="cal-pct font-bold opacity-90 leading-none">+${pct.toFixed(1)}%</div>${cashBadgeHTML}
                             </div>
                         `;
                     } else {
@@ -1005,11 +1008,11 @@
                         dayCell.innerHTML = `
                             <div class="flex items-center justify-between">
                                 <span class="text-sm font-black opacity-90 leading-none">${d}</span>
-                                <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
+                                <div class="flex gap-0.5 items-center">${eventBadgeHTML}</div>
                             </div>
                             <div class="text-center my-auto">
-                                <div class="text-sm font-black tracking-tight leading-tight">-$${Math.abs(pnl) >= 1000 ? (Math.abs(pnl)/1000).toFixed(1) + 'K' : Math.abs(pnl).toFixed(1)}</div>
-                                <div class="text-xs font-bold opacity-90 leading-none">${pct.toFixed(1)}%</div>
+                                <div class="cal-pnl font-black tracking-tight leading-tight">-$${Math.abs(pnl) >= 1000 ? (Math.abs(pnl)/1000).toFixed(1) + 'K' : Math.abs(pnl).toFixed(1)}</div>
+                                <div class="cal-pct font-bold opacity-90 leading-none">${pct.toFixed(1)}%</div>${cashBadgeHTML}
                             </div>
                         `;
                     }
@@ -1018,10 +1021,10 @@
                     dayCell.innerHTML = `
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-bold text-slate-500 leading-none">${d}</span>
-                            <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
+                            <div class="flex gap-0.5 items-center">${eventBadgeHTML}</div>
                         </div>
                         <div class="text-center my-auto">
-                            ${dayDeposit || dayWithdrawal ? `<span class="text-[9px] font-bold text-slate-700">Cash Flow</span>` : ''}
+                            ${cashBadgeHTML}
                         </div>
                     `;
                 }
