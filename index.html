@@ -1166,15 +1166,17 @@
             const tbody = document.getElementById('journal-tbody');
             tbody.innerHTML = '';
 
-            let filteredTrades = [];
+            let rows = [];
             if (activeMonthFilter === 'ALL') {
-                filteredTrades = getAllTradesSorted().reverse();
+                rows = getAllTradesSorted().reverse().map((t, i) => ({ t, idx: i }));
             } else {
                 const currentMonthObj = monthsData.find(m => m.name === activeMonthFilter) || monthsData[0];
-                filteredTrades = currentMonthObj ? currentMonthObj.trades : [];
+                rows = currentMonthObj ? currentMonthObj.trades.map((t, i) => ({ t, idx: i })) : [];
+                // 월별 보기: 항상 최근 거래가 맨 위 (날짜 내림차순, 같은 날짜는 나중에 기록된 것부터)
+                rows.sort((a, b) => (b.t.date || '').localeCompare(a.t.date || '') || (b.idx - a.idx));
             }
 
-            filteredTrades.forEach((t, idx) => {
+            rows.forEach(({ t, idx }) => {
                 const m = calculateMetrics(t);
                 if (!t.checklist) { t.checklist = {}; checklistRules.forEach(r => t.checklist[r] = dropdownOptions[0] ? dropdownOptions[0].label : ''); }
                 const scoreObj = calculateChecklistScore(t.checklist);
