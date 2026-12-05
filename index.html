@@ -842,7 +842,8 @@
             });
 
             const currentTotalAsset = globalInitialCapital + netCashFlow + totalNetPnL;
-            const totalPnlPct = globalInitialCapital > 0 ? (totalNetPnL / globalInitialCapital) * 100 : 0;
+            const totalIn = globalInitialCapital + totalDeposits;
+            const totalPnlPct = totalIn > 0 ? (totalNetPnL / totalIn) * 100 : 0;
             const winRate = allTrades.length > 0 ? (wins / allTrades.length) * 100 : 0;
             const profitFactor = lossSum > 0 ? (winSum / lossSum) : (winSum > 0 ? 99.9 : 0);
             const avgChecklist = allTrades.length > 0 ? (totalChecklistScore / allTrades.length).toFixed(1) : 0;
@@ -860,7 +861,7 @@
             const dailyPnlPct = totalPnlPct / spanDays;
             document.getElementById('kpi-daily-pct').innerText = (dailyPnlPct >= 0 ? '+' : '') + dailyPnlPct.toFixed(2) + '%';
             const fmtUsd2 = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('kpi-pnl-basis').innerText = `Net PnL ${(totalNetPnL >= 0 ? '+' : '-') + fmtUsd2(Math.abs(totalNetPnL))} ÷ Initial Capital ${fmtUsd2(globalInitialCapital)}`;
+            document.getElementById('kpi-pnl-basis').innerText = `Net PnL ${(totalNetPnL >= 0 ? '+' : '-') + fmtUsd2(Math.abs(totalNetPnL))} ÷ Total In ${fmtUsd2(totalIn)}`;
             document.getElementById('kpi-daily-basis').innerText = `Overall Return ÷ ${spanDays} days`;
 
             document.getElementById('kpi-net-pnl-card').className = totalNetPnL < 0 
