@@ -124,7 +124,10 @@
                     <div id="kpi-net-pnl-card" class="lg:col-span-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]">
                         <div id="kpi-net-pnl-title" class="text-xs text-emerald-100 font-bold uppercase tracking-wider">ALL-TIME NET PnL</div>
                         <div id="kpi-net-pnl" class="text-2xl font-black tracking-tight my-0.5">$0.00</div>
-                        <div id="kpi-pnl-pct" class="text-xs font-bold text-emerald-100">+0.00% Overall Return</div>
+                        <div class="flex flex-wrap gap-x-3 gap-y-0.5">
+                            <div id="kpi-pnl-pct" class="text-xs font-bold text-emerald-100">+0.00% Overall Return</div>
+                            <div id="kpi-daily-pct" class="text-xs font-bold text-emerald-100">+0.00% Daily Avg Return</div>
+                        </div>
                     </div>
 
                     <!-- Total Asset Card -->
@@ -828,6 +831,15 @@
             document.getElementById('kpi-initial-input').value = globalInitialCapital;
             document.getElementById('kpi-net-pnl').innerText = (totalNetPnL >= 0 ? '+$' : '-$') + Math.abs(totalNetPnL).toFixed(2);
             document.getElementById('kpi-pnl-pct').innerText = (totalPnlPct >= 0 ? '+' : '') + totalPnlPct.toFixed(2) + '% Overall Return';
+            const tradeDates = allTrades.map(t => normalizeDateStr(t.date)).filter(Boolean).sort();
+            let spanDays = 1;
+            if (tradeDates.length > 0) {
+                const d0 = new Date(tradeDates[0] + 'T00:00:00Z').getTime();
+                const d1 = new Date(tradeDates[tradeDates.length - 1] + 'T00:00:00Z').getTime();
+                spanDays = Math.max(1, Math.round((d1 - d0) / 86400000) + 1);
+            }
+            const dailyPnlPct = totalPnlPct / spanDays;
+            document.getElementById('kpi-daily-pct').innerText = (dailyPnlPct >= 0 ? '+' : '') + dailyPnlPct.toFixed(2) + '% Daily Avg Return';
 
             document.getElementById('kpi-net-pnl-card').className = totalNetPnL < 0 
                 ? "lg:col-span-4 bg-gradient-to-br from-pink-600 to-rose-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]"
