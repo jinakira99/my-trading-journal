@@ -1245,6 +1245,9 @@
         function renderJournal() {
             const tbody = document.getElementById('journal-tbody');
             tbody.innerHTML = '';
+            if (monthsData.length && (activeMonthFilter === 'ALL' || !monthsData.some(m => m.name === activeMonthFilter))) {
+                activeMonthFilter = monthsData[0].name;
+            }
 
             let rows = [];
             if (activeMonthFilter === 'ALL') {
@@ -1309,12 +1312,6 @@
         function renderTabs() {
             const container = document.getElementById('month-tabs');
             container.innerHTML = '';
-
-            const allBtn = document.createElement('button');
-            allBtn.className = `px-2.5 py-1 text-xs rounded-lg font-bold transition shrink-0 cursor-pointer ${activeMonthFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
-            allBtn.innerText = 'ALL';
-            allBtn.onclick = () => { activeMonthFilter = 'ALL'; renderJournal(); renderTabs(); };
-            container.appendChild(allBtn);
 
             monthsData.forEach((m) => {
                 const btn = document.createElement('button');
