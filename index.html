@@ -64,9 +64,10 @@
 
     <!-- Safety Loading Shield (데이터 로딩 완료 전까지 화면을 완벽히 차단하여 디폴트값 노출 및 덮어쓰기 원천 방지) -->
     <div id="app-loading-screen" class="fixed inset-0 bg-slate-950 text-white flex flex-col items-center justify-center z-50 transition-opacity duration-300">
-        <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-emerald-500 mb-3"></div>
-        <h2 class="text-xs font-black tracking-wider uppercase text-emerald-400">클라우드 데이터 안전 동기화 중...</h2>
-        <p class="text-[10px] text-slate-400 mt-1">기록을 안전하게 불러올 때까지 보호하고 있습니다.</p>
+        <div id="loading-spinner" class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-emerald-500 mb-3"></div>
+        <h2 id="loading-title" class="text-xs font-black tracking-wider uppercase text-emerald-400">클라우드 데이터 안전 동기화 중...</h2>
+        <p id="loading-sub" class="text-[10px] text-slate-400 mt-1">기록을 안전하게 불러올 때까지 보호하고 있습니다.</p>
+        <button id="loading-retry" onclick="loadCloudData()" class="hidden mt-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">다시 시도</button>
     </div>
 
     <!-- Top Ticker Bar -->
@@ -651,15 +652,40 @@
                 badge.className = "text-[11px] text-blue-400 font-semibold px-2 py-1 bg-blue-950/60 rounded-lg border border-blue-800 whitespace-nowrap";
             }
 
+            // 로딩 화면을 기본 상태로 되돌림 (재시도 시)
+            const lsTitle = document.getElementById('loading-title');
+            const lsSub = document.getElementById('loading-sub');
+            const lsSpinner = document.getElementById('loading-spinner');
+            const lsRetry = document.getElementById('loading-retry');
+            if (lsTitle) lsTitle.innerText = '클라우드 데이터 안전 동기화 중...';
+            if (lsSub) lsSub.innerText = '기록을 안전하게 불러올 때까지 보호하고 있습니다.';
+            if (lsSpinner) lsSpinner.classList.remove('hidden');
+            if (lsRetry) lsRetry.classList.add('hidden');
+
+            let loadedOk = false;
             if (isFirebaseActive) {
                 try {
                     const doc = await db.collection("journals").doc("main_journal").get();
                     if (doc.exists) {
                         applyLoadedData(doc.data());
+                        loadedOk = true;
                     }
                 } catch (e) {
                     console.error("Cloud load error:", e);
                 }
+            }
+
+            if (!loadedOk) {
+                // [방어]: 불러오기에 실패하면 기본값 화면을 절대 보여주지 않고, 저장도 계속 잠근 채 재시도 화면을 유지
+                if (lsTitle) lsTitle.innerText = '데이터를 불러오지 못했어요';
+                if (lsSub) lsSub.innerText = '인터넷 연결을 확인하고 다시 시도해 주세요. 기록은 서버에 안전하게 있습니다.';
+                if (lsSpinner) lsSpinner.classList.add('hidden');
+                if (lsRetry) lsRetry.classList.remove('hidden');
+                if (badge) {
+                    badge.innerText = "Load Fail";
+                    badge.className = "text-[11px] text-rose-400 font-semibold px-2 py-1 bg-rose-950/60 rounded-lg border border-rose-800 whitespace-nowrap";
+                }
+                return;
             }
 
             isDataLoadedFromCloud = true; // [해제]: 데이터가 완전히 적재된 후에만 저장 잠금 해제
