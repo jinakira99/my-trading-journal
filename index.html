@@ -176,27 +176,9 @@
                 </div>
             </div>
 
-            <!-- Middle Split Panel: Daily Calendar & Advanced Equity Curve -->
+            <!-- Middle Split Panel: Advanced Equity Curve & Daily Calendar -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-shrink-0">
                 
-                <!-- Daily Return Calendar Card -->
-                <div class="lg:col-span-6 fintech-card p-4 flex flex-col">
-                    <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
-                            <button onclick="changeCalendarMonth(-1)" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">&lt;</button>
-                            <h3 id="calendar-month-title" class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">DAILY RETURN CALENDAR</h3>
-                            <button onclick="changeCalendarMonth(1)" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">&gt;</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-7 gap-1 text-center font-extrabold text-xs text-slate-600 py-1 mb-1 border-b border-slate-100">
-                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-                    </div>
-
-                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 flex-1"></div>
-                </div>
-
                 <!-- Advanced Equity Curve Card -->
                 <div class="lg:col-span-6 fintech-card p-4 flex flex-col justify-between">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2 gap-2 flex-wrap">
@@ -225,6 +207,24 @@
                     </div>
                 </div>
 
+
+                <!-- Daily Return Calendar Card -->
+                <div class="lg:col-span-6 fintech-card p-4 flex flex-col">
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+                            <button onclick="changeCalendarMonth(-1)" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">&lt;</button>
+                            <h3 id="calendar-month-title" class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">DAILY RETURN CALENDAR</h3>
+                            <button onclick="changeCalendarMonth(1)" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">&gt;</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center font-extrabold text-xs text-slate-600 py-1 mb-1 border-b border-slate-100">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 flex-1"></div>
+                </div>
             </div>
 
             <!-- Trading Journal Execution Log Section -->
