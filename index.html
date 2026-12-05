@@ -894,6 +894,17 @@
             }
 
             let runningBalance = globalInitialCapital;
+            // 표시 월 이전의 손익과 입출금을 먼저 누적해야 그달의 시작 자산이 실제와 맞는다
+            const monthStartStr = `${year}-${String(month).padStart(2, '0')}-01`;
+            Object.keys(dailyPnL).forEach(dStr => { if (dStr < monthStartStr) runningBalance += dailyPnL[dStr]; });
+            Object.keys(cashFlows).forEach(dStr => {
+                if (dStr < monthStartStr) {
+                    cashFlows[dStr].forEach(r => {
+                        if (r.type === 'deposit') runningBalance += r.amount;
+                        else if (r.type === 'withdrawal') runningBalance -= r.amount;
+                    });
+                }
+            });
 
             for (let d = 1; d <= totalDaysInMonth; d++) {
                 const dayString = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
