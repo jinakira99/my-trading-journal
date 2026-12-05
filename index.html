@@ -221,6 +221,7 @@
 
                     <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
                         <canvas id="pnl-canvas" class="w-full h-full"></canvas>
+                        <div id="curve-tip" class="absolute z-10 hidden pointer-events-none bg-slate-900 text-white text-[11px] font-bold px-2 py-1 rounded-lg shadow-lg whitespace-nowrap"></div>
                     </div>
                 </div>
 
@@ -1064,6 +1065,7 @@
 
         function setCurveMode(mode) {
             curveMode = mode;
+            curveScrubIdx = null;
             document.getElementById('curve-mode-pnl').className = mode === 'pnl' ? "px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-2xs" : "px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900";
             document.getElementById('curve-mode-asset').className = mode === 'asset' ? "px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-2xs" : "px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900";
             renderChart();
@@ -1071,6 +1073,7 @@
 
         function setCurveTimeframe(tf) {
             curveTimeframe = tf;
+            curveScrubIdx = null;
             ['d', 'w', 'm', 'all'].forEach(t => {
                 const btn = document.getElementById(`tf-${t}`);
                 if (btn) btn.className = t.toUpperCase() === tf ? "px-2 py-1 rounded bg-white text-emerald-700 shadow-2xs font-bold" : "px-2 py-1 rounded hover:bg-white text-slate-600 font-bold";
@@ -1165,6 +1168,7 @@
                 runningAsset += data.pnl + data.cashFlow;
                 plotPoints.push({
                     label: dStr.substring(5),
+                    date: dStr,
                     val: curveMode === 'pnl' ? runningPnl : runningAsset,
                     hasTrade: data.pnl !== 0 || data.cashFlow !== 0
                 });
@@ -1232,6 +1236,68 @@
             });
             ctx.stroke();
 
+            window._curveGeom = { points: plotPoints, min, max, range, paddingLeft, paddingTop, chartWidth, chartHeight, stepX, totalPoints, zeroVal };
+            initCurveScrub();
+            drawCurveScrub();
+
+        }
+
+        let curveScrubIdx = null;
+
+        function drawCurveScrub() {
+            const canvas = document.getElementById('pnl-canvas');
+            const tip = document.getElementById('curve-tip');
+            const g = window._curveGeom;
+            if (!canvas || !g) { if (tip) tip.classList.add('hidden'); return; }
+            if (curveScrubIdx === null || curveScrubIdx < 0 || curveScrubIdx >= g.points.length) { if (tip) tip.classList.add('hidden'); return; }
+            const ctx = canvas.getContext('2d');
+            const p = g.points[curveScrubIdx];
+            const x = g.totalPoints === 1 ? g.paddingLeft + g.chartWidth / 2 : g.paddingLeft + curveScrubIdx * g.stepX;
+            const y = g.paddingTop + g.chartHeight - ((p.val - g.min) / g.range) * g.chartHeight;
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(x, g.paddingTop); ctx.lineTo(x, g.paddingTop + g.chartHeight); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.val >= g.zeroVal ? '#059669' : '#e11d48'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            if (tip) {
+                const pct = globalInitialCapital > 0 ? (curveMode === 'pnl' ? (p.val / globalInitialCapital) * 100 : ((p.val - globalInitialCapital) / globalInitialCapital) * 100) : 0;
+                const valStr = (p.val < 0 ? '-$' : '$') + Math.abs(p.val).toFixed(2);
+                tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+                tip.classList.remove('hidden');
+                const parent = canvas.parentElement;
+                const px = x * (parent.clientWidth / canvas.width);
+                tip.style.top = '2px';
+                tip.style.left = px + 'px';
+                tip.style.transform = 'translateX(-50%)';
+                const half = tip.offsetWidth / 2;
+                if (px - half < 0) tip.style.transform = 'translateX(0)';
+                else if (px + half > parent.clientWidth) tip.style.transform = 'translateX(-100%)';
+            }
+        }
+
+        function curveScrubTo(clientX) {
+            const canvas = document.getElementById('pnl-canvas');
+            const g = window._curveGeom;
+            if (!canvas || !g || g.totalPoints === 0) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (clientX - rect.left) * (canvas.width / rect.width);
+            let idx = g.totalPoints === 1 ? 0 : Math.round((x - g.paddingLeft) / g.stepX);
+            idx = Math.max(0, Math.min(g.totalPoints - 1, idx));
+            if (idx !== curveScrubIdx) { curveScrubIdx = idx; renderChart(); }
+        }
+
+        function initCurveScrub() {
+            const canvas = document.getElementById('pnl-canvas');
+            if (!canvas || canvas._scrubBound) return;
+            canvas._scrubBound = true;
+            canvas.style.touchAction = 'pan-y';
+            canvas.addEventListener('pointerdown', e => { curveScrubTo(e.clientX); });
+            canvas.addEventListener('pointermove', e => { if (e.buttons > 0 || e.pointerType === 'mouse') curveScrubTo(e.clientX); });
+            const end = () => { if (curveScrubIdx !== null) { curveScrubIdx = null; renderChart(); } };
+            canvas.addEventListener('pointerup', end);
+            canvas.addEventListener('pointercancel', end);
+            canvas.addEventListener('pointerleave', end);
         }
 
         async function sendAIChatMessage() { /* removed feature */ }
