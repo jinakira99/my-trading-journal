@@ -177,12 +177,6 @@
                             <h3 id="calendar-month-title" class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">DAILY RETURN CALENDAR</h3>
                             <button onclick="changeCalendarMonth(1)" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">&gt;</button>
                         </div>
-                        <div class="flex items-center gap-1.5 text-[9px] font-bold">
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Green (+)</span>
-                            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">Pink (-)</span>
-                            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">📥 CashFlow</span>
-                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">⭐ 경제지표</span>
-                        </div>
                     </div>
 
                     <div class="grid grid-cols-7 gap-1 text-center font-extrabold text-xs text-slate-600 py-1 mb-1 border-b border-slate-100">
@@ -1002,7 +996,7 @@
                                 <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
                             </div>
                             <div class="text-center my-auto">
-                                <div class="text-base font-black tracking-tight leading-tight">+$${pnl >= 1000 ? (pnl/1000).toFixed(1) + 'K' : pnl.toFixed(1)}</div>
+                                <div class="text-sm font-black tracking-tight leading-tight">+$${pnl >= 1000 ? (pnl/1000).toFixed(1) + 'K' : pnl.toFixed(1)}</div>
                                 <div class="text-xs font-bold opacity-90 leading-none">+${pct.toFixed(1)}%</div>
                             </div>
                         `;
@@ -1014,7 +1008,7 @@
                                 <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
                             </div>
                             <div class="text-center my-auto">
-                                <div class="text-base font-black tracking-tight leading-tight">-$${Math.abs(pnl) >= 1000 ? (Math.abs(pnl)/1000).toFixed(1) + 'K' : Math.abs(pnl).toFixed(1)}</div>
+                                <div class="text-sm font-black tracking-tight leading-tight">-$${Math.abs(pnl) >= 1000 ? (Math.abs(pnl)/1000).toFixed(1) + 'K' : Math.abs(pnl).toFixed(1)}</div>
                                 <div class="text-xs font-bold opacity-90 leading-none">${pct.toFixed(1)}%</div>
                             </div>
                         `;
