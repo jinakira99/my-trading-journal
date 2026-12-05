@@ -41,7 +41,7 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         .cal-day-box {
-            min-height: 56px;
+            min-height: 88px;
             transition: all 0.2s ease;
             cursor: pointer;
         }
@@ -181,6 +181,7 @@
                             <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Green (+)</span>
                             <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">Pink (-)</span>
                             <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">📥 CashFlow</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">⭐ 경제지표</span>
                         </div>
                     </div>
 
@@ -351,6 +352,17 @@
     </div>
 
     <!-- Trade Quick-View Popup -->
+    <!-- Economic Event Popup -->
+    <div id="event-popup-modal" onclick="closeEventPopup()" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                <span id="event-popup-title" class="text-sm font-extrabold text-slate-800"></span>
+                <button onclick="closeEventPopup()" class="text-slate-400 hover:text-slate-700 font-black text-lg leading-none cursor-pointer">✕</button>
+            </div>
+            <div id="event-popup-list" class="p-4 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
     <div id="trade-popup-modal" onclick="closeTradePopup()" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4 hidden">
         <div class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-4 space-y-3 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
@@ -858,6 +870,51 @@
             saveCloudData();
         }
 
+        // 중요 경제지표 일정 (연준/BLS 공식 일정 기준, 매월 갱신)
+        const ECON_EVENTS = {
+            '2026-12-09': [{ title: 'FOMC 금리 결정', time: '오후 1:00 (시카고)', desc: '연준 통화정책회의(12/8–9) 결과 발표예요. 금리 결정 직후 시장 변동성이 커질 수 있어요.' }],
+            '2026-12-10': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '11월 물가 지표예요. 인플레이션이 식는지 보여주는 핵심 숫자예요.' }],
+            '2027-01-08': [{ title: '고용보고서 (NFP)', time: '오전 7:30 (시카고)', desc: '12월 고용보고서예요. 신규 고용과 실업률이 나와요.' }],
+            '2027-01-13': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '12월 물가 지표예요.' }],
+            '2027-01-27': [{ title: 'FOMC 금리 결정', time: '오후 1:00 (시카고)', desc: '연준 통화정책회의(1/26–27) 결과 발표예요.' }],
+            '2027-02-05': [{ title: '고용보고서 (NFP)', time: '오전 7:30 (시카고)', desc: '1월 고용보고서예요.' }],
+            '2027-02-11': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '1월 물가 지표예요.' }],
+            '2027-03-05': [{ title: '고용보고서 (NFP)', time: '오전 7:30 (시카고)', desc: '2월 고용보고서예요.' }],
+            '2027-03-10': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '2월 물가 지표예요.' }],
+            '2027-03-17': [{ title: 'FOMC 금리 결정', time: '오후 1:00 (시카고)', desc: '연준 통화정책회의(3/16–17) 결과 발표예요. 점도표(경제전망)도 같이 나와요.' }],
+            '2027-04-02': [{ title: '고용보고서 (NFP)', time: '오전 7:30 (시카고)', desc: '3월 고용보고서예요.' }],
+            '2027-04-13': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '3월 물가 지표예요.' }],
+            '2027-04-28': [{ title: 'FOMC 금리 결정', time: '오후 1:00 (시카고)', desc: '연준 통화정책회의(4/27–28) 결과 발표예요.' }],
+            '2027-05-07': [{ title: '고용보고서 (NFP)', time: '오전 7:30 (시카고)', desc: '4월 고용보고서예요.' }],
+            '2027-05-12': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '4월 물가 지표예요.' }],
+            '2027-06-04': [{ title: '고용보고서 (NFP)', time: '오전 7:30 (시카고)', desc: '5월 고용보고서예요.' }],
+            '2027-06-09': [{ title: 'FOMC 금리 결정', time: '오후 1:00 (시카고)', desc: '연준 통화정책회의(6/8–9) 결과 발표예요. 점도표(경제전망)도 같이 나와요.' }],
+            '2027-06-10': [{ title: '소비자물가지수 (CPI)', time: '오전 7:30 (시카고)', desc: '5월 물가 지표예요.' }]
+        };
+
+        function econEventsFor(dateStr) {
+            const list = (ECON_EVENTS[dateStr] || []).slice();
+            const dt = new Date(dateStr + 'T12:00:00');
+            if (dt.getDay() === 4 && !list.some(e => e.title.includes('실업수당'))) {
+                list.push({ title: '주간 신규 실업수당 청구', time: '오전 7:30 (시카고)', desc: '매주 목요일 발표예요. 20만 건 안팎이 고용이 식고 있는지 보는 기준선이에요. (공휴일이 낀 주는 하루 당겨질 수 있어요)' });
+            }
+            return list;
+        }
+
+        function openEventPopup(dateStr) {
+            const events = econEventsFor(dateStr);
+            document.getElementById('event-popup-title').innerText = '⭐ ' + dateStr + ' 경제지표';
+            document.getElementById('event-popup-list').innerHTML = events.map(e => `
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="text-sm font-extrabold text-slate-800">${e.title}</div>
+                    <div class="text-xs font-bold text-amber-700 mt-0.5">${e.time}</div>
+                    <div class="text-sm text-slate-600 leading-relaxed mt-1">${e.desc}</div>
+                </div>`).join('') || '<div class="text-sm text-slate-500">등록된 지표가 없어요.</div>';
+            document.getElementById('event-popup-modal').classList.remove('hidden');
+        }
+
+        function closeEventPopup() { document.getElementById('event-popup-modal').classList.add('hidden'); }
+
         function renderDailyReturnCalendar() {
             const container = document.getElementById('calendar-grid');
             const titleElem = document.getElementById('calendar-month-title');
@@ -929,32 +986,34 @@
                 dayCell.onclick = () => openCashFlowModal(dayString);
 
                 let cashBadgeHTML = '';
-                if (dayDeposit > 0) cashBadgeHTML += `<span class="text-[9px] bg-blue-500 text-white font-bold px-1 rounded">+$${dayDeposit}</span>`;
-                if (dayWithdrawal > 0) cashBadgeHTML += `<span class="text-[9px] bg-rose-500 text-white font-bold px-1 rounded">-$${dayWithdrawal}</span>`;
+                if (dayDeposit > 0) cashBadgeHTML += `<span class="text-[10px] bg-blue-500 text-white font-bold px-1 rounded">+$${dayDeposit}</span>`;
+                if (dayWithdrawal > 0) cashBadgeHTML += `<span class="text-[10px] bg-rose-500 text-white font-bold px-1 rounded">-$${dayWithdrawal}</span>`;
+                const dayEvents = econEventsFor(dayString);
+                const eventBadgeHTML = dayEvents.length > 0 ? `<span onclick="event.stopPropagation(); openEventPopup('${dayString}')" title="경제지표 보기" class="text-[13px] leading-none cursor-pointer">⭐</span>` : '';
 
                 if (hasPnL && pnl !== 0) {
                     if (pnl > 0) {
                         dayCell.className += " cal-day-profit";
                         dayCell.innerHTML = `
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-black opacity-90 leading-none">${d}</span>
-                                <div class="flex gap-0.5">${cashBadgeHTML}</div>
+                                <span class="text-sm font-black opacity-90 leading-none">${d}</span>
+                                <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
                             </div>
                             <div class="text-center my-auto">
-                                <div class="text-xs font-black tracking-tight leading-tight">+$${pnl >= 1000 ? (pnl/1000).toFixed(1) + 'K' : pnl.toFixed(1)}</div>
-                                <div class="text-[10px] font-bold opacity-90 leading-none">+${pct.toFixed(1)}%</div>
+                                <div class="text-base font-black tracking-tight leading-tight">+$${pnl >= 1000 ? (pnl/1000).toFixed(1) + 'K' : pnl.toFixed(1)}</div>
+                                <div class="text-xs font-bold opacity-90 leading-none">+${pct.toFixed(1)}%</div>
                             </div>
                         `;
                     } else {
                         dayCell.className += " cal-day-loss";
                         dayCell.innerHTML = `
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-black opacity-90 leading-none">${d}</span>
-                                <div class="flex gap-0.5">${cashBadgeHTML}</div>
+                                <span class="text-sm font-black opacity-90 leading-none">${d}</span>
+                                <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
                             </div>
                             <div class="text-center my-auto">
-                                <div class="text-xs font-black tracking-tight leading-tight">-$${Math.abs(pnl) >= 1000 ? (Math.abs(pnl)/1000).toFixed(1) + 'K' : Math.abs(pnl).toFixed(1)}</div>
-                                <div class="text-[10px] font-bold opacity-90 leading-none">${pct.toFixed(1)}%</div>
+                                <div class="text-base font-black tracking-tight leading-tight">-$${Math.abs(pnl) >= 1000 ? (Math.abs(pnl)/1000).toFixed(1) + 'K' : Math.abs(pnl).toFixed(1)}</div>
+                                <div class="text-xs font-bold opacity-90 leading-none">${pct.toFixed(1)}%</div>
                             </div>
                         `;
                     }
@@ -962,8 +1021,8 @@
                     dayCell.className += " cal-day-empty";
                     dayCell.innerHTML = `
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500 leading-none">${d}</span>
-                            <div class="flex gap-0.5">${cashBadgeHTML}</div>
+                            <span class="text-sm font-bold text-slate-500 leading-none">${d}</span>
+                            <div class="flex gap-0.5 items-center">${cashBadgeHTML}${eventBadgeHTML}</div>
                         </div>
                         <div class="text-center my-auto">
                             ${dayDeposit || dayWithdrawal ? `<span class="text-[9px] font-bold text-slate-700">Cash Flow</span>` : ''}
