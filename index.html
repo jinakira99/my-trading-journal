@@ -103,25 +103,9 @@
     <!-- Main Workspace Layout -->
     <div id="workspace-container" class="flex-1 flex flex-col lg:flex-row relative">
         <!-- Left Sidebar: News & Calendar -->
-        <aside id="sidebar-left" class="w-full lg:w-[300px] bg-white border-r border-slate-200 flex flex-col p-4 flex-shrink-0 space-y-4 shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 flex-shrink-0">
-                <span class="font-extrabold text-xs text-slate-900 uppercase tracking-wider">News Feeds</span>
-            </div>
-            <div id="news-feeds-container" class="space-y-3 flex-shrink-0"></div>
-            <div class="pt-2 border-t border-slate-200 flex-shrink-0">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="font-extrabold text-xs text-slate-900 uppercase tracking-wider">Live Economic Calendar</span>
-                    <button onclick="refreshCalendarWidget()" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-2 py-0.5 rounded-lg transition flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="rotate-cw" class="w-3 h-3"></i>
-                    </button>
-                </div>
-                <div id="investing-calendar-wrapper" class="w-full bg-slate-50 border border-slate-200 rounded-xl overflow-hidden relative h-96">
-                    <iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&importance=1,2,3&features=datepicker,timezone&countries=5,72,22,17,36,43,10,35,11,26&calType=day&lang=1" width="100%" height="100%" style="position: absolute; top:0; left:0; border:0; width:100%; height:100%;" frameborder="0" allowtransparency="true"></iframe>
-                </div>
-            </div>
-        </aside>
+        
 
-        <div id="resizer-left" class="hidden lg:block resizer-left"></div>
+        
 
         <main class="flex-1 flex flex-col p-4 lg:p-6 gap-4 min-w-[300px]">
             <div class="flex items-center justify-between flex-shrink-0">
@@ -166,10 +150,7 @@
                             <div id="kpi-pf" class="text-sm font-black text-slate-900 mt-0.5">0.00</div>
                         </div>
 
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex flex-col justify-between text-center shadow-2xs">
-                            <span class="text-[10px] text-slate-500 font-bold truncate">Checklist Score</span>
-                            <div id="kpi-avg-checklist" class="text-sm font-black text-emerald-600 mt-0.5">0%</div>
-                        </div>
+                        
 
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex flex-col justify-between text-center shadow-2xs col-span-2">
                             <span class="text-[10px] text-slate-500 font-bold truncate">TOTAL FEES</span>
@@ -300,41 +281,10 @@
                 </div>
             </div>
 
-            <!-- Integrated Real Gemini AI Chat Assistant -->
-            <div class="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 text-white rounded-2xl p-3.5 shadow-md border border-slate-800 flex flex-col space-y-2 flex-shrink-0 h-[420px]">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-2 flex-shrink-0">
-                    <div class="flex items-center gap-1.5 font-extrabold text-xs text-emerald-400">
-                        <i data-lucide="bot" class="w-4 h-4"></i> Gemini AI Trading Coach
-                    </div>
-                    <div class="flex items-center gap-1">
-                        <button onclick="openApiKeyModal()" class="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 hover:bg-emerald-900 px-2 py-0.5 rounded font-bold transition cursor-pointer flex items-center gap-1">
-                            <i data-lucide="key" class="w-3 h-3"></i> API Key
-                        </button>
-                    </div>
-                </div>
-
-                <div id="ai-chat-history" class="flex-1 overflow-y-auto space-y-2.5 text-[11px] text-slate-300 pr-1 leading-relaxed"></div>
-
-                <div class="flex items-center gap-1.5 pt-1.5 border-t border-slate-800 flex-shrink-0">
-                    <input type="text" id="ai-chat-input" placeholder="Ask Gemini about trades, pump entries, strategies..." onkeydown="if(event.key==='Enter') sendAIChatMessage()" class="flex-1 p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white outline-none focus:border-emerald-500">
-                    <button onclick="sendAIChatMessage()" class="bg-emerald-600 hover:bg-emerald-500 text-white p-2.5 rounded-xl font-bold transition cursor-pointer flex-shrink-0">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
+            
 
             <!-- A+ Setup Checkerboard -->
-            <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 space-y-2 flex-shrink-0">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1">
-                        <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-600"></i> A+ Setup Checkerboard
-                    </span>
-                    <button onclick="openChecklistModal()" class="text-[10px] text-emerald-600 hover:underline font-bold cursor-pointer flex items-center gap-0.5">
-                        <i data-lucide="settings" class="w-3 h-3"></i> Rules & Layout
-                    </button>
-                </div>
-                <div id="checkerboard-checklist-container" class="grid grid-cols-2 gap-2"></div>
-            </div>
+            
 
             <!-- Execution Charts Gallery -->
             <div class="space-y-2 flex-shrink-0">
@@ -357,25 +307,7 @@
     </div>
 
     <!-- API Key Input Modal -->
-    <div id="apikey-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
-        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-96 max-w-[90vw] space-y-4 shadow-2xl text-slate-200">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 class="font-bold text-xs text-white flex items-center gap-1.5">
-                    <i data-lucide="key" class="w-4 h-4 text-emerald-400"></i> Gemini API Key 설정
-                </h3>
-                <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-200 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="space-y-2">
-                <label class="text-[11px] text-slate-300 font-medium block">Google AI Studio API Key</label>
-                <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white outline-none focus:border-emerald-500 font-mono">
-                <p class="text-[10px] text-slate-400">키가 입력되면 실제 대화형 Gemini 모델이 트레이딩 일지를 직접 분석합니다.</p>
-            </div>
-            <div class="flex gap-2 pt-2">
-                <button onclick="saveApiKey()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition cursor-pointer">저장하기</button>
-                <button onclick="closeApiKeyModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-4 py-2 rounded-xl text-xs border border-slate-700 cursor-pointer">취소</button>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- Deposit/Withdrawal Cash Flow Management Modal -->
     <div id="cashflow-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
@@ -467,62 +399,7 @@
     </div>
 
     <!-- Rule Checklist & Layout Management Modal -->
-    <div id="checklist-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
-        <div class="bg-white border border-slate-200 rounded-2xl w-[460px] max-w-[95vw] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/70">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
-                    <h3 class="font-extrabold text-slate-900 text-sm">A+ Rules & Options Customizer</h3>
-                </div>
-                <button onclick="closeChecklistModal()" class="w-7 h-7 rounded-lg bg-slate-200/60 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <div class="p-5 overflow-y-auto space-y-6 flex-1">
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <i data-lucide="list-filter" class="w-3.5 h-3.5 text-emerald-600"></i> Dropdown Status Options (Order & Color)
-                        </label>
-                    </div>
-                    
-                    <div id="dropdown-options-list" class="space-y-2 bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 max-h-40 overflow-y-auto"></div>
-
-                    <div class="flex gap-2 bg-slate-100/70 p-2.5 rounded-xl border border-slate-200">
-                        <input type="text" id="new-option-label" placeholder="Option label (e.g. Perfect)" class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-600">
-                        <select id="new-option-color" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 outline-none focus:border-emerald-600">
-                            <option value="green" class="text-emerald-600 font-bold">🟢 Green (+)</option>
-                            <option value="pink" class="text-rose-600 font-bold">🔴 Pink (-)</option>
-                            <option value="gray" class="text-slate-600 font-bold">⚪ Gray (Neutral)</option>
-                        </select>
-                        <button onclick="addDropdownOption()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer shadow-2xs whitespace-nowrap">Add Option</button>
-                    </div>
-                </div>
-
-                <div class="border-t border-slate-100"></div>
-
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-600"></i> Checkerboard Rules (Order & Items)
-                        </label>
-                    </div>
-
-                    <div id="active-rules-list" class="space-y-2 bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 max-h-44 overflow-y-auto"></div>
-
-                    <div class="flex gap-2 bg-slate-100/70 p-2.5 rounded-xl border border-slate-200">
-                        <input type="text" id="new-rule-name" placeholder="Rule name (e.g. Volume Spike, Liquidity Sweep)" class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-600">
-                        <button onclick="addChecklistItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition cursor-pointer shadow-2xs whitespace-nowrap">Add Rule</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex justify-end">
-                <button onclick="closeChecklistModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2 rounded-xl text-xs transition cursor-pointer shadow-md">Done & Save</button>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- Live Asset Search & Custom Asset Modal -->
     <div id="add-asset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
@@ -627,18 +504,9 @@
 
         let isDataLoadedFromCloud = false; // [철통 방어 잠금]: 클라우드 로드 완료 전 저장 차단
 
-        function openApiKeyModal() {
-            document.getElementById('gemini-api-key-input').value = userGeminiApiKey;
-            document.getElementById('apikey-modal').classList.remove('hidden');
-        }
-        function closeApiKeyModal() { document.getElementById('apikey-modal').classList.add('hidden'); }
-        function saveApiKey() {
-            const key = document.getElementById('gemini-api-key-input').value.trim();
-            userGeminiApiKey = key;
-            localStorage.setItem('gemini_api_key', key);
-            closeApiKeyModal();
-            alert("API Key가 저장되었습니다. Gemini AI 코치와 대화가 가능합니다!");
-        }
+        function openApiKeyModal() { /* removed feature */ }
+        function closeApiKeyModal() { /* removed feature */ }
+        function saveApiKey() { /* removed feature */ }
 
         async function uploadImageToStorage(dataUrl) {
             if (!isFirebaseActive || !dataUrl || dataUrl.startsWith('http')) return dataUrl;
@@ -783,23 +651,7 @@
 
         function forceSyncData() { loadCloudData(); }
 
-        function renderChatHistory() {
-            const history = document.getElementById('ai-chat-history');
-            if (!history) return;
-            history.innerHTML = '';
-            chatMessages.forEach(msg => {
-                const div = document.createElement('div');
-                if (msg.role === 'user') {
-                    div.className = "bg-emerald-950/60 border border-emerald-800 text-emerald-200 p-2.5 rounded-xl text-right font-medium leading-relaxed";
-                    div.innerText = msg.text;
-                } else {
-                    div.className = "bg-slate-800/80 p-2.5 rounded-xl border border-slate-700 space-y-1 text-slate-200 leading-relaxed";
-                    div.innerHTML = msg.text;
-                }
-                history.appendChild(div);
-            });
-            history.scrollTop = history.scrollHeight;
-        }
+        function renderChatHistory() { /* removed feature */ }
 
         document.addEventListener('paste', (e) => {
             const activeElem = document.activeElement;
@@ -970,7 +822,7 @@
             document.getElementById('kpi-total-asset').innerText = '$' + currentTotalAsset.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             document.getElementById('kpi-winrate').innerText = winRate.toFixed(1) + '%';
             document.getElementById('kpi-pf').innerText = profitFactor.toFixed(2);
-            document.getElementById('kpi-avg-checklist').innerText = avgChecklist + '%';
+            (document.getElementById('kpi-avg-checklist') || {}).innerText = avgChecklist + '%';
             document.getElementById('kpi-fees').innerText = '$' + totalFees.toFixed(2);
         }
 
@@ -1272,105 +1124,7 @@
             });
         }
 
-        async function sendAIChatMessage() {
-            const input = document.getElementById('ai-chat-input');
-            const userText = input.value.trim();
-            if (!userText) return;
-
-            chatMessages.push({ role: 'user', text: userText });
-            renderChatHistory();
-            input.value = '';
-
-            if (!userGeminiApiKey) {
-                chatMessages.push({ role: 'ai', text: '⚠️ <b>Gemini API Key가 필요합니다.</b><br>우측 상단 <b>[API Key]</b> 버튼을 눌러 Google AI Studio에서 발급받은 키를 입력해주세요!' });
-                renderChatHistory();
-                saveCloudData();
-                return;
-            }
-
-            chatMessages.push({ role: 'ai', text: '🤖 사용 가능한 AI 모델을 탐색하고 답변을 생성하는 중입니다...' });
-            renderChatHistory();
-
-            const allTrades = getAllTradesSorted();
-            let totalNetPnL = 0, wins = 0, losses = 0, totalLev = 0, totalChecklistScore = 0;
-            let tradeSummaryList = [];
-
-            allTrades.forEach((t, i) => {
-                const m = calculateMetrics(t);
-                totalNetPnL += m.netPnl;
-                if (m.netPnl > 0) wins++; else if (m.netPnl < 0) losses++;
-                totalLev += (t.lev || 0);
-                if (t.checklist) totalChecklistScore += calculateChecklistScore(t.checklist).scorePct;
-
-                tradeSummaryList.push(`Trade #${i+1}: Date=${t.date}, Pair=${t.pair}, Dir=${t.dir}, Lev=${t.lev}x, NetPnL=$${m.netPnl.toFixed(2)}, Notes="${t.notes || ''}"`);
-            });
-
-            const winRate = allTrades.length > 0 ? ((wins / allTrades.length) * 100).toFixed(1) : "0";
-            const avgLev = allTrades.length > 0 ? (totalLev / allTrades.length).toFixed(1) : "0";
-            const avgChecklist = allTrades.length > 0 ? (totalChecklistScore / allTrades.length).toFixed(1) : "0";
-
-            const systemContext = `You are a professional trading psychology & risk management coach inside a Trading Journal App.
-Analyze the user's trading journal data below and respond directly in Korean.
-
-[Trader Journal Summary Data]
-- Total Trades: ${allTrades.length} (Wins: ${wins}, Losses: ${losses})
-- Win Rate: ${winRate}%
-- Cumulative Net PnL: $${totalNetPnL.toFixed(2)}
-- Average Leverage: ${avgLev}x
-- Average A+ Checklist Rule Compliance: ${avgChecklist}%
-
-[Recent Trade Logs]
-${tradeSummaryList.slice(-10).join('\n')}
-
-[User Question]
-"${userText}"
-
-Provide concise, sharp, and actionable professional advice based on the provided trading metrics and context.`;
-
-            try {
-                let candidateModels = ["gemini-1.5-flash", "gemini-1.5-pro"];
-                try {
-                    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${userGeminiApiKey}`);
-                    const listData = await listRes.json();
-                    if (listData && listData.models) {
-                        const validModels = listData.models
-                            .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent"))
-                            .map(m => m.name.replace("models/", ""))
-                            .filter(name => !name.includes("2.5") && !name.includes("deprecated"));
-
-                        if (validModels.length > 0) {
-                            candidateModels = validModels.sort((a, b) => (b.includes("flash") ? 1 : -1));
-                        }
-                    }
-                } catch (e) {}
-
-                let response = null;
-                for (const mName of candidateModels) {
-                    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${userGeminiApiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ contents: [{ parts: [{ text: systemContext }] }] })
-                    });
-                    if (response.ok) break;
-                }
-
-                const data = await response.json();
-
-                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-                    const aiReply = data.candidates[0].content.parts[0].text;
-                    chatMessages[chatMessages.length - 1] = { role: 'ai', text: aiReply.replace(/\n/g, '<br>') };
-                } else if (data.error) {
-                    chatMessages[chatMessages.length - 1] = { role: 'ai', text: `<span class="text-rose-400">⚠️ API Error: ${data.error.message || 'Key 유효성을 확인해주세요.'}</span>` };
-                } else {
-                    chatMessages[chatMessages.length - 1] = { role: 'ai', text: `<span class="text-rose-400">⚠️ Gemini API 응답 생성 실패</span>` };
-                }
-            } catch (err) {
-                chatMessages[chatMessages.length - 1] = { role: 'ai', text: `<span class="text-rose-400">⚠️ 통신 오류: 네트워크 연결 및 API Key를 확인해주세요.</span>` };
-            }
-
-            renderChatHistory();
-            saveCloudData();
-        }
+        async function sendAIChatMessage() { /* removed feature */ }
 
         function calculateMetrics(trade) {
             let totalEntVal = 0, totalEntQty = 0;
@@ -1536,42 +1290,9 @@ Provide concise, sharp, and actionable professional advice based on the provided
             if (trade) { trade.notes = val; saveCloudData(); }
         }
 
-        function renderCheckerboardChecklist() {
-            const container = document.getElementById('checkerboard-checklist-container');
-            if (!container) return;
-            container.innerHTML = '';
-            const trade = monthsData[activeMonthIndex].trades[selectedTradeIndex];
-            if (!trade) { container.innerHTML = `<div class="text-slate-400 text-[10px] col-span-2">No trade selected.</div>`; return; }
-            if (!trade.checklist) { trade.checklist = {}; checklistRules.forEach(r => trade.checklist[r] = dropdownOptions[0] ? dropdownOptions[0].label : ''); }
+        function renderCheckerboardChecklist() { /* removed feature */ }
 
-            checklistRules.forEach((rule) => {
-                const currentVal = trade.checklist[rule] || (dropdownOptions[0] ? dropdownOptions[0].label : '');
-                const opt = dropdownOptions.find(o => o.label === currentVal);
-                const color = opt ? opt.color : 'green';
-                let bgClass = color === 'pink' || color === 'red' ? 'status-pink' : color === 'gray' ? 'status-gray' : 'status-green';
-
-                const card = document.createElement('div');
-                card.className = `p-2 rounded-xl border flex flex-col justify-between gap-1 shadow-2xs ${bgClass}`;
-                card.innerHTML = `
-                    <span class="font-extrabold text-[9px] truncate">${rule}</span>
-                    <select data-rule="${rule}" onchange="onCheckerboardChange(this)" class="w-full p-0.5 rounded text-[9px] font-bold bg-white/90 border border-slate-300 text-slate-900 outline-none">
-                        ${dropdownOptions.map(o => `<option value="${o.label}" ${o.label === currentVal ? 'selected' : ''}>${o.label}</option>`).join('')}
-                    </select>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function onCheckerboardChange(selectElem) {
-            const rule = selectElem.getAttribute('data-rule');
-            const trade = monthsData[activeMonthIndex].trades[selectedTradeIndex];
-            if (trade) {
-                if (!trade.checklist) trade.checklist = {};
-                trade.checklist[rule] = selectElem.value;
-                renderJournal();
-                saveCloudData();
-            }
-        }
+        function onCheckerboardChange(selectElem) { /* removed feature */ }
 
         function renderChartsGallery() {
             const container = document.getElementById('charts-gallery-container');
@@ -1705,8 +1426,8 @@ Provide concise, sharp, and actionable professional advice based on the provided
             saveCloudData();
         }
 
-        function openChecklistModal() { document.getElementById('checklist-modal').classList.remove('hidden'); renderRulesList(); renderDropdownOptionsList(); }
-        function closeChecklistModal() { document.getElementById('checklist-modal').classList.add('hidden'); }
+        function openChecklistModal() { /* removed feature */ }
+        function closeChecklistModal() { /* removed feature */ }
         function openAddAssetModal() { document.getElementById('add-asset-modal').classList.remove('hidden'); renderTrackedAssetsManageList(); filterAssetSearchResults(''); }
         function closeAddAssetModal() { document.getElementById('add-asset-modal').classList.add('hidden'); }
 
@@ -1739,16 +1460,7 @@ Provide concise, sharp, and actionable professional advice based on the provided
             saveCloudData();
         }
 
-        function addChecklistItem() {
-            const input = document.getElementById('new-rule-name');
-            if (input.value.trim()) { 
-                checklistRules.push(input.value.trim()); 
-                input.value = ''; 
-                renderRulesList(); 
-                renderCheckerboardChecklist(); 
-                saveCloudData(); 
-            }
-        }
+        function addChecklistItem() { /* removed feature */ }
 
         function removeRule(idx) { 
             checklistRules.splice(idx, 1); 
@@ -1791,19 +1503,7 @@ Provide concise, sharp, and actionable professional advice based on the provided
             saveCloudData();
         }
 
-        function addDropdownOption() {
-            const labelInput = document.getElementById('new-option-label');
-            const colorSelect = document.getElementById('new-option-color');
-            const label = labelInput.value.trim();
-            const color = colorSelect.value;
-            if (label) {
-                dropdownOptions.push({ label, color });
-                labelInput.value = '';
-                renderDropdownOptionsList();
-                renderCheckerboardChecklist();
-                saveCloudData();
-            }
-        }
+        function addDropdownOption() { /* removed feature */ }
 
         function removeDropdownOption(idx) {
             if (dropdownOptions.length <= 1) { alert("최소 1개의 옵션은 유지되어야 합니다."); return; }
@@ -1896,26 +1596,9 @@ Provide concise, sharp, and actionable professional advice based on the provided
             window.open(url, '_blank');
         }
 
-        function renderNewsFeeds() {
-            const container = document.getElementById('news-feeds-container');
-            if (!container) return;
-            const feeds = [
-                { category: "Crypto", title: "Bitcoin Holds Support Near $61K", summary: "Institutional spot inflows stabilize BTC as volatility tightens.", link: "https://www.investing.com/news/cryptocurrency-news" },
-                { category: "Stocks", title: "Tech Indexes Rally on Strong Earnings", summary: "Nasdaq climbs to new weekly highs driven by semiconductor sector momentum.", link: "https://www.investing.com/news/stock-market-news" },
-                { category: "Commodities", title: "Gold Eyes Resistance at $2,460", summary: "Safe-haven demand persists amid ongoing macroeconomic uncertainties.", link: "https://www.investing.com/news/commodities-news" }
-            ];
-            container.innerHTML = feeds.map(f => `
-                <a href="${f.link}" target="_blank" class="block p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1 hover:bg-slate-100 transition">
-                    <div class="flex items-center justify-between"><span class="font-bold text-emerald-700 text-[9px] uppercase">${f.category}</span><span class="text-[8px] text-slate-400">Live ↗</span></div>
-                    <h4 class="font-extrabold text-slate-800 text-[11px]">${f.title}</h4>
-                    <p class="text-[9px] text-slate-600 leading-relaxed">${f.summary}</p>
-                </a>
-            `).join('');
-        }
+        function renderNewsFeeds() { /* removed feature */ }
 
-        function refreshCalendarWidget() {
-            document.getElementById('investing-calendar-wrapper').innerHTML = `<iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&importance=1,2,3&features=datepicker,timezone&countries=5,72,22,17,36,43,10,35,11,26&calType=day&lang=1&time=${Date.now()}" width="100%" height="100%" style="position: absolute; top:0; left:0; border:0; width:100%; height:100%;" frameborder="0" allowtransparency="true"></iframe>`;
-        }
+        function refreshCalendarWidget() { /* removed feature */ }
 
         function renderTickerBar() {
             const container = document.getElementById('ticker-container');
