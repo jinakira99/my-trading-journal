@@ -255,7 +255,6 @@
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Exit Price 2</th>
                                 <th class="p-2 border-r border-slate-200 text-center">Exit Qty 2</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Fees ($)</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-center">Checklist (%)</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-right">Net PnL ($)</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-right">Net PnL (%)</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-right">Acc. Return (%)</th>
@@ -1208,7 +1207,6 @@
                     <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.exit[1] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'exit', 1, this.value)" class="tbl-input"></td>
                     <td class="p-1 border-r border-slate-200"><input type="number" value="${t.exitQty[1] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'exitQty', 1, this.value)" class="tbl-input"></td>
                     <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.fees || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'fees', null, this.value)" class="tbl-input text-slate-500"></td>
-                    <td class="p-2 border-r border-slate-200 section-divider text-center"><span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${scoreColor}">${scoreObj.scorePct}%</span></td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right ${pnlColor}">$${m.netPnl.toFixed(3)}</td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right ${pnlColor}">${m.netPnlPct.toFixed(2)}%</td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right font-bold text-slate-900">${m.netPnlPct.toFixed(2)}%</td>
