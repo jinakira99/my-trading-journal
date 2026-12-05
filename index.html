@@ -387,6 +387,21 @@
         </div>
     </div>
 
+    <!-- Trade Quick-View Popup -->
+    <div id="trade-popup-modal" onclick="closeTradePopup()" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-4 space-y-3 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <span id="trade-popup-title" class="text-sm font-extrabold text-slate-800"></span>
+                <button onclick="closeTradePopup()" class="text-white font-bold text-xs bg-slate-900 px-3 py-1.5 rounded-full cursor-pointer">Close ✕</button>
+            </div>
+            <div id="trade-popup-charts" class="grid grid-cols-2 gap-2"></div>
+            <div class="space-y-1">
+                <span class="text-[10px] font-extrabold text-slate-800 uppercase tracking-wider">Comment — 눌러서 크게 보기</span>
+                <div id="trade-popup-notes" onclick="openNotesViewer()" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed whitespace-pre-wrap cursor-pointer max-h-40 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Image Lightbox Modal -->
     <div id="image-lightbox-modal" onclick="closeImageLightbox()" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="relative max-w-5xl w-full max-h-[92vh] flex flex-col items-center justify-center gap-3" onclick="event.stopPropagation()">
@@ -1180,7 +1195,7 @@
 
                 const tr = document.createElement('tr');
                 tr.className = `border-b border-slate-200 ${m.netPnl < 0 ? 'row-loss' : 'row-profit'}`;
-                tr.onclick = (e) => { if (!e.target.closest('input, select, button')) selectTrade(idx); };
+                tr.onclick = (e) => { if (!e.target.closest('input, select, button')) { selectTrade(idx); openTradePopup(); } };
 
                 const pnlColor = m.netPnl >= 0 ? 'text-emerald-600 font-bold' : 'text-pink-600 font-bold';
                 const scoreColor = scoreObj.scorePct >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800';
@@ -1417,7 +1432,29 @@
             document.getElementById('notes-viewer-input').value = document.getElementById('review-notes').value;
             document.getElementById('notes-viewer-modal').classList.remove('hidden');
         }
-        function closeNotesViewer() { document.getElementById('notes-viewer-modal').classList.add('hidden'); }
+        function closeNotesViewer() { document.getElementById('notes-viewer-modal').classList.add('hidden'); renderTradePopup(); }
+
+        function openTradePopup() { renderTradePopup(); document.getElementById('trade-popup-modal').classList.remove('hidden'); }
+        function closeTradePopup() { document.getElementById('trade-popup-modal').classList.add('hidden'); }
+        function renderTradePopup() {
+            const trade = monthsData[activeMonthIndex].trades[selectedTradeIndex];
+            if (!trade) return;
+            document.getElementById('trade-popup-title').innerText = `${trade.pair || ''} · ${trade.dir || ''} · ${trade.date || ''}`;
+            const grid = document.getElementById('trade-popup-charts');
+            grid.innerHTML = '';
+            let shown = 0;
+            (trade.customCharts || []).forEach((c, idx) => {
+                if (!c.img) return;
+                shown++;
+                const d = document.createElement('div');
+                d.className = 'cursor-pointer';
+                d.onclick = () => openImageLightbox(idx);
+                d.innerHTML = `<div class="text-[10px] font-extrabold text-slate-600 mb-1">${c.title || ''}</div><img src="${c.img}" class="w-full h-40 object-cover rounded-lg border border-slate-200">`;
+                grid.appendChild(d);
+            });
+            if (!shown) grid.innerHTML = '<div class="text-xs text-slate-400 col-span-2">차트 이미지 없음</div>';
+            document.getElementById('trade-popup-notes').innerText = trade.notes || '코멘트 없음 — 눌러서 작성';
+        }
         
         function openCompoundCalcModal() { 
             document.getElementById('cc-initial').value = compoundSettings.initial;
