@@ -300,8 +300,11 @@
 
             <!-- Trade Reflection Notes -->
             <div class="space-y-1.5 pt-2 border-t border-slate-200 flex-shrink-0 pb-4">
-                <label class="text-[10px] text-slate-800 font-extrabold block uppercase">Trade Reflection & Psychology</label>
-                <textarea id="review-notes" oninput="saveNotes(this.value)" rows="6" class="w-full p-2 rounded-xl input-fintech text-[11px] leading-relaxed" placeholder="Log trade insights and psychological reflections..."></textarea>
+                <div class="flex items-center justify-between">
+                    <label class="text-[10px] text-slate-800 font-extrabold block uppercase">Trade Reflection & Psychology</label>
+                    <button onclick="openNotesViewer()" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-lg border border-emerald-200 transition cursor-pointer">크게 보기</button>
+                </div>
+                <textarea id="review-notes" onclick="openNotesViewer()" readonly rows="6" class="w-full p-2 rounded-xl input-fintech text-[13px] leading-relaxed cursor-pointer" placeholder="Log trade insights and psychological reflections..."></textarea>
             </div>
         </aside>
     </div>
@@ -399,7 +402,18 @@
     </div>
 
     <!-- Rule Checklist & Layout Management Modal -->
-    
+
+    <!-- Notes Viewer Modal -->
+    <div id="notes-viewer-modal" onclick="closeNotesViewer()" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-4 space-y-3 max-h-[92vh] flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Trade Reflection & Psychology</span>
+                <button onclick="closeNotesViewer()" class="text-white font-bold text-xs bg-slate-900 px-3 py-1.5 rounded-full cursor-pointer">Close ✕</button>
+            </div>
+            <textarea id="notes-viewer-input" oninput="saveNotes(this.value); document.getElementById('review-notes').value = this.value" rows="16" class="w-full p-3 rounded-xl input-fintech text-base leading-relaxed flex-1" placeholder="Log trade insights and psychological reflections..."></textarea>
+        </div>
+    </div>
+
 
     <!-- Live Asset Search & Custom Asset Modal -->
     <div id="add-asset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
@@ -1398,6 +1412,12 @@
         }
 
         function closeImageLightbox() { document.getElementById('image-lightbox-modal').classList.add('hidden'); }
+
+        function openNotesViewer() {
+            document.getElementById('notes-viewer-input').value = document.getElementById('review-notes').value;
+            document.getElementById('notes-viewer-modal').classList.remove('hidden');
+        }
+        function closeNotesViewer() { document.getElementById('notes-viewer-modal').classList.add('hidden'); }
         
         function openCompoundCalcModal() { 
             document.getElementById('cc-initial').value = compoundSettings.initial;
