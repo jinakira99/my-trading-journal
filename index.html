@@ -136,7 +136,7 @@
                     <div id="kpi-total-asset-card" class="lg:col-span-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]">
                         <div id="kpi-asset-title" class="text-xs text-emerald-100 font-bold uppercase tracking-wider">CURRENT TOTAL ASSET</div>
                         <div id="kpi-total-asset" class="text-2xl font-black tracking-tight my-0.5">$0.00</div>
-                        <div id="kpi-asset-subtitle" class="text-xs font-medium text-emerald-100">Initial Capital + Net PnL + Net Cash Flow</div>
+                        <div id="kpi-asset-subtitle" class="text-xs font-medium text-emerald-100">Initial Capital + Total Deposit + Net PnL</div>
                     </div>
 
                     <!-- Mini KPI Matrix -->
@@ -823,10 +823,12 @@
             });
 
             let netCashFlow = 0;
+            let totalDeposits = 0;
+            let totalWithdrawals = 0;
             Object.values(cashFlows).forEach(records => {
                 records.forEach(r => {
-                    if (r.type === 'deposit') netCashFlow += r.amount;
-                    else if (r.type === 'withdrawal') netCashFlow -= r.amount;
+                    if (r.type === 'deposit') { netCashFlow += r.amount; totalDeposits += r.amount; }
+                    else if (r.type === 'withdrawal') { netCashFlow -= r.amount; totalWithdrawals += r.amount; }
                 });
             });
 
@@ -854,6 +856,11 @@
                 : "lg:col-span-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]";
 
             document.getElementById('kpi-total-asset').innerText = '$' + currentTotalAsset.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const fmtUsd = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            let assetBreakdown = `Initial Capital ${fmtUsd(globalInitialCapital)} + Total Deposit ${fmtUsd(totalDeposits)}`;
+            if (totalWithdrawals > 0) assetBreakdown += ` - Withdrawal ${fmtUsd(totalWithdrawals)}`;
+            assetBreakdown += ` + Net PnL ${totalNetPnL >= 0 ? '+' : '-'}${fmtUsd(Math.abs(totalNetPnL))}`;
+            document.getElementById('kpi-asset-subtitle').innerText = assetBreakdown;
             document.getElementById('kpi-winrate').innerText = winRate.toFixed(1) + '%';
             document.getElementById('kpi-pf').innerText = profitFactor.toFixed(2);
             (document.getElementById('kpi-avg-checklist') || {}).innerText = avgChecklist + '%';
