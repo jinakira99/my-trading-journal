@@ -385,14 +385,14 @@
 
     <!-- Image Lightbox Modal -->
     <div id="image-lightbox-modal" onclick="closeImageLightbox()" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="relative max-w-5xl w-full max-h-[92vh] flex flex-col items-center justify-center gap-3" onclick="event.stopPropagation()">
-            <div class="relative w-full flex items-center justify-center max-h-[70vh] overflow-hidden">
-                <img id="lightbox-img" class="max-w-full max-h-[70vh] rounded-xl shadow-2xl border border-slate-700 object-contain">
+        <div class="relative max-w-5xl w-full max-h-[94vh] flex flex-col items-center justify-start gap-3 pt-1" onclick="event.stopPropagation()">
+            <div class="relative w-full flex items-center justify-center max-h-[58vh] overflow-hidden">
+                <img id="lightbox-img" class="max-w-full max-h-[58vh] rounded-xl shadow-2xl border border-slate-700 object-contain">
                 <button onclick="closeImageLightbox()" class="absolute top-2 right-2 text-white font-bold text-xs bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-700 cursor-pointer">Close ✕</button>
             </div>
-            <div class="w-full max-w-3xl bg-slate-900/90 border border-slate-700 rounded-xl p-3 space-y-1">
-                <label id="lightbox-title-label" class="text-[11px] font-extrabold text-emerald-400 flex items-center gap-1">Chart Comment</label>
-                <textarea id="lightbox-caption-input" oninput="saveChartCaption(this.value)" rows="3" class="w-full p-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-200 outline-none resize-none"></textarea>
+            <div class="w-full max-w-4xl bg-slate-900/90 border border-slate-700 rounded-xl p-4 space-y-2">
+                <label id="lightbox-title-label" class="text-[13px] font-extrabold text-emerald-400 flex items-center gap-1">Chart Comment</label>
+                <textarea id="lightbox-caption-input" oninput="saveChartCaption(this.value)" rows="6" class="w-full p-3 bg-slate-800 border border-slate-700 rounded-lg text-base leading-relaxed text-slate-200 outline-none resize-none"></textarea>
             </div>
         </div>
     </div>
