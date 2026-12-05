@@ -1167,22 +1167,24 @@
 
             let rows = [];
             if (activeMonthFilter === 'ALL') {
-                rows = getAllTradesSorted().reverse().map((t, i) => ({ t, idx: i }));
+                rows = getAllTradesSorted().reverse().map((o) => ({ t: o, idx: o.tradeIndex, mIdx: o.monthIndex }));
             } else {
                 const currentMonthObj = monthsData.find(m => m.name === activeMonthFilter) || monthsData[0];
-                rows = currentMonthObj ? currentMonthObj.trades.map((t, i) => ({ t, idx: i })) : [];
+                const curMIdx = currentMonthObj ? monthsData.indexOf(currentMonthObj) : 0;
+                rows = currentMonthObj ? currentMonthObj.trades.map((t, i) => ({ t, idx: i, mIdx: curMIdx })) : [];
                 // 월별 보기: 항상 최근 거래가 맨 위 (날짜 내림차순, 같은 날짜는 나중에 기록된 것부터)
                 rows.sort((a, b) => (b.t.date || '').localeCompare(a.t.date || '') || (b.idx - a.idx));
             }
 
-            rows.forEach(({ t, idx }) => {
+            rows.forEach(({ t, idx, mIdx }) => {
                 const m = calculateMetrics(t);
                 if (!t.checklist) { t.checklist = {}; checklistRules.forEach(r => t.checklist[r] = dropdownOptions[0] ? dropdownOptions[0].label : ''); }
                 const scoreObj = calculateChecklistScore(t.checklist);
 
                 const tr = document.createElement('tr');
                 tr.className = `border-b border-slate-200 ${m.netPnl < 0 ? 'row-loss' : 'row-profit'}`;
-                tr.onclick = (e) => { if (!e.target.closest('input, select, button')) { selectTrade(idx); openTradePopup(); } };
+                tr.onmousedown = () => { activeMonthIndex = mIdx; };
+                tr.onclick = (e) => { if (!e.target.closest('input, select, button')) { activeMonthIndex = mIdx; selectTrade(idx); openTradePopup(); } };
 
                 const pnlColor = m.netPnl >= 0 ? 'text-emerald-600 font-bold' : 'text-pink-600 font-bold';
                 const scoreColor = scoreObj.scorePct >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800';
