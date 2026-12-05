@@ -1096,7 +1096,7 @@
             const stepX = chartWidth / (totalPoints - 1 || 1);
 
             ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-            const labelInterval = Math.max(1, Math.floor(totalPoints / 6));
+            const labelInterval = Math.max(1, Math.floor(totalPoints / 4));
 
             plotPoints.forEach((p, idx) => {
                 const x = paddingLeft + (totalPoints === 1 ? chartWidth / 2 : idx * stepX);
@@ -1116,12 +1116,6 @@
             });
             ctx.stroke();
 
-            plotPoints.forEach((p, i) => {
-                const x = paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
-                const y = paddingTop + chartHeight - ((p.val - min) / range) * chartHeight;
-                ctx.fillStyle = p.hasTrade ? lineColor : '#cbd5e1';
-                ctx.beginPath(); ctx.arc(x, y, p.hasTrade ? 4 : 2, 0, Math.PI * 2); ctx.fill();
-            });
         }
 
         async function sendAIChatMessage() { /* removed feature */ }
