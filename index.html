@@ -159,6 +159,13 @@
         body.dark-mode .hdr-btn:hover { background-color: #1a1a1a; }
         body #cloud-status-badge { background-color: #f0f7f2; color: #3f8a5f; border-color: #b7d8c2; }
         body.dark-mode #cloud-status-badge { background-color: #0d1f14; color: #7fbfa0; border-color: #2c4a38; }
+
+        /* Size alignment (Lee 2026-12-06): KPI cards equal height, tiles even, toggles equal width */
+        body #kpi-net-pnl-card, body #kpi-total-asset-card { min-height: 248px; height: 100%; }
+        #kpi-shell > .grid > .grid { grid-auto-rows: 1fr; }
+        #kpi-shell > .grid > .grid > div { height: 100%; }
+        #curve-mode-pnl, #curve-mode-asset { text-align: center; white-space: nowrap; }
+        #tf-d, #tf-w, #tf-m, #tf-all { text-align: center; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen text-xs overflow-x-hidden">
@@ -254,20 +261,20 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-shrink-0">
                 
                 <!-- Advanced Equity Curve Card -->
-                <div class="lg:col-span-6 fintech-card p-4 flex flex-col justify-between">
+                <div class="lg:col-span-6 fintech-card p-4 flex flex-col justify-between h-full">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2 gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
                             <h3 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">EQUITY CURVE ANALYTICS</h3>
                             
                             <!-- Pure PnL vs Total Asset Toggle -->
-                            <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold">
+                            <div class="grid grid-cols-2 w-52 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold">
                                 <button id="curve-mode-pnl" onclick="setCurveMode('pnl')" class="px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-2xs">Pure PnL</button>
                                 <button id="curve-mode-asset" onclick="setCurveMode('asset')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900">Total Asset</button>
                             </div>
                         </div>
 
                         <!-- Timeframe Filter Buttons (D, W, M, ALL) -->
-                        <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold gap-0.5">
+                        <div class="grid grid-cols-4 w-36 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold gap-0.5">
                             <button id="tf-d" onclick="setCurveTimeframe('D')" class="px-2 py-1 rounded hover:bg-white text-slate-600">D</button>
                             <button id="tf-w" onclick="setCurveTimeframe('W')" class="px-2 py-1 rounded hover:bg-white text-slate-600">W</button>
                             <button id="tf-m" onclick="setCurveTimeframe('M')" class="px-2 py-1 rounded hover:bg-white text-slate-600">M</button>
@@ -288,7 +295,7 @@
 
 
                 <!-- Daily Return Calendar Card -->
-                <div class="lg:col-span-6 fintech-card p-4 flex flex-col">
+                <div class="lg:col-span-6 fintech-card p-4 flex flex-col h-full">
                     <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                         <div class="flex items-center gap-2">
                             <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
