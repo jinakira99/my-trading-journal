@@ -49,10 +49,10 @@
             transform: scale(1.02);
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
-        .cal-day-profit { background-color: #57a773; color: #ffffff; border: 1px solid #478a63; }
+        .cal-day-profit { background-color: #ffffff; color: #3f8a5f; border: 1px solid #b7d8c2; }
         .cal-pnl { font-size: clamp(10px, 3vw, 14px); white-space: nowrap; }
         .cal-pct { font-size: clamp(9px, 2.7vw, 12px); white-space: nowrap; }
-        .cal-day-loss { background-color: #d9777e; color: #ffffff; border: 1px solid #c05f66; }
+        .cal-day-loss { background-color: #ffffff; color: #c05a6e; border: 1px solid #e3bcc0; }
         .cal-day-empty { background-color: #f8fafc; color: #64748b; border: 1px solid #f1f5f9; }
 
         @media (max-width: 1023px) { #sidebar-left, #sidebar-right { width: 100% !important; } }
@@ -99,8 +99,6 @@
         body .text-emerald-800 { color: #2f6b4c; }
         body .border-emerald-500 { border-color: #4f9d6c; }
         body .border-emerald-800 { border-color: #2c5741; }
-        body .from-emerald-600.to-teal-700 { background-image: linear-gradient(to bottom right, #4f9d6c, #3a7d63); }
-        body .from-pink-600.to-rose-700 { background-image: linear-gradient(to bottom right, #c05a6e, #a34a56); }
         body .bg-rose-500 { background-color: #d9777e; }
         body .bg-rose-600 { background-color: #c95f66; }
         body .text-rose-500 { color: #c95f66; }
@@ -120,6 +118,31 @@
         body.dark-mode .text-pink-800 { color: #dfa0a4; }
         body.dark-mode .status-green { background-color: #16281e !important; color: #8fc7a5 !important; border-color: #2c4a38 !important; }
         body.dark-mode .status-pink { background-color: #2b1a1e !important; color: #dfa0a4 !important; border-color: #4a2c31 !important; }
+
+        /* ===== Plain-background concept (Lee 2026-12-06): returns shown by TEXT color, backgrounds stay plain ===== */
+        body #kpi-net-pnl-card, body #kpi-total-asset-card { background-image: none; background-color: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; }
+        body #kpi-net-pnl-card .text-emerald-100, body #kpi-total-asset-card .text-emerald-100 { color: #64748b; }
+        body #kpi-net-pnl-card .text-emerald-100\/80 { color: #64748b; }
+        body #kpi-net-pnl-card .border-white\/20, body #kpi-total-asset-card .border-white\/20 { border-color: #e2e8f0; }
+        body #kpi-total-asset { color: #0f172a; }
+        body #kpi-net-pnl-card.from-emerald-600 #kpi-net-pnl, body #kpi-net-pnl-card.from-emerald-600 #kpi-pnl-pct, body #kpi-net-pnl-card.from-emerald-600 #kpi-daily-pct { color: #3f8a5f; }
+        body #kpi-net-pnl-card.from-pink-600 #kpi-net-pnl, body #kpi-net-pnl-card.from-pink-600 #kpi-pnl-pct, body #kpi-net-pnl-card.from-pink-600 #kpi-daily-pct { color: #c05a6e; }
+        body .val-pos { color: #3f8a5f; }
+        body .val-neg { color: #c05a6e; }
+        body.dark-mode #kpi-net-pnl-card, body.dark-mode #kpi-total-asset-card { background-color: #0b0b0b; color: #e2e8f0; border-color: #262626; }
+        body.dark-mode #kpi-net-pnl-card .text-emerald-100, body.dark-mode #kpi-total-asset-card .text-emerald-100 { color: #94a3b8; }
+        body.dark-mode #kpi-net-pnl-card .text-emerald-100\/80 { color: #94a3b8; }
+        body.dark-mode #kpi-net-pnl-card .border-white\/20, body.dark-mode #kpi-total-asset-card .border-white\/20 { border-color: #262626; }
+        body.dark-mode #kpi-total-asset { color: #f1f5f9; }
+        body.dark-mode #kpi-net-pnl-card.from-emerald-600 #kpi-net-pnl, body.dark-mode #kpi-net-pnl-card.from-emerald-600 #kpi-pnl-pct, body.dark-mode #kpi-net-pnl-card.from-emerald-600 #kpi-daily-pct { color: #7fbfa0; }
+        body.dark-mode #kpi-net-pnl-card.from-pink-600 #kpi-net-pnl, body.dark-mode #kpi-net-pnl-card.from-pink-600 #kpi-pnl-pct, body.dark-mode #kpi-net-pnl-card.from-pink-600 #kpi-daily-pct { color: #dfa0a4; }
+        body.dark-mode .val-pos { color: #7fbfa0; }
+        body.dark-mode .val-neg { color: #dfa0a4; }
+        body.dark-mode .cal-day-profit { background-color: #0d0d0d; color: #7fbfa0; border-color: #2c4a38; }
+        body.dark-mode .cal-day-loss { background-color: #0d0d0d; color: #dfa0a4; border-color: #4a2c31; }
+        body.dark-mode .text-emerald-600 { color: #7fbfa0; }
+        body.dark-mode .text-pink-600 { color: #dfa0a4; }
+        body.dark-mode .text-rose-600 { color: #dfa0a4; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen text-xs overflow-x-hidden">
@@ -943,6 +966,7 @@
             document.getElementById('kpi-bd-withdrawal-row').classList.toggle('hidden', totalWithdrawals <= 0);
             document.getElementById('kpi-bd-withdrawal').innerText = '-' + fmtUsd(totalWithdrawals);
             document.getElementById('kpi-bd-pnl').innerText = (totalNetPnL >= 0 ? '+' : '-') + fmtUsd(Math.abs(totalNetPnL));
+            const bdPnlEl = document.getElementById('kpi-bd-pnl'); bdPnlEl.classList.toggle('val-pos', totalNetPnL >= 0); bdPnlEl.classList.toggle('val-neg', totalNetPnL < 0);
             document.getElementById('kpi-winrate').innerText = winRate.toFixed(1) + '%';
             document.getElementById('kpi-pf').innerText = profitFactor.toFixed(2);
             (document.getElementById('kpi-avg-checklist') || {}).innerText = avgChecklist + '%';
