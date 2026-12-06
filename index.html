@@ -201,6 +201,11 @@
                         </div>
                     </div>
 
+                    <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 mb-1">
+                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-emerald-600"></span>총자산 (P&amp;L 포함)</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-blue-500"></span>입금 누적 (내 현금)</span>
+                    </div>
+
                     <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
                         <canvas id="pnl-canvas" class="w-full h-full"></canvas>
                         <div id="curve-tip" class="absolute z-10 hidden pointer-events-none bg-slate-900 text-white text-[11px] font-bold px-2 py-1 rounded-lg shadow-lg whitespace-nowrap"></div>
@@ -1150,31 +1155,36 @@
             const startDate = filteredDates[0];
             let startPnl = 0;
             let startAsset = globalInitialCapital;
+            let startCash = globalInitialCapital;
 
             allDatesSorted.forEach(dStr => {
                 if (dStr < startDate) {
                     startPnl += dateMap[dStr].pnl;
                     startAsset += dateMap[dStr].pnl + dateMap[dStr].cashFlow;
+                    startCash += dateMap[dStr].cashFlow;
                 }
             });
 
             let runningPnl = startPnl;
             let runningAsset = startAsset;
+            let runningCash = startCash;
             let plotPoints = [];
 
             filteredDates.forEach(dStr => {
                 const data = dateMap[dStr] || { pnl: 0, cashFlow: 0 };
                 runningPnl += data.pnl;
                 runningAsset += data.pnl + data.cashFlow;
+                runningCash += data.cashFlow;
                 plotPoints.push({
                     label: dStr.substring(5),
                     date: dStr,
                     val: curveMode === 'pnl' ? runningPnl : runningAsset,
+                    cash: runningCash,
                     hasTrade: data.pnl !== 0 || data.cashFlow !== 0
                 });
             });
 
-            const dataValues = plotPoints.map(p => p.val);
+            const dataValues = curveMode === 'asset' ? plotPoints.flatMap(p => [p.val, p.cash]) : plotPoints.map(p => p.val);
             const curveBase = globalInitialCapital + Object.values(cashFlows).flat().reduce((s, r) => s + (r.type === 'deposit' ? r.amount : r.type === 'withdrawal' ? -r.amount : 0), 0);
             window._curveBase = curveBase;
             const max = Math.max(...dataValues, curveMode === 'pnl' ? 10 : globalInitialCapital * 1.05);
@@ -1238,6 +1248,19 @@
             });
             ctx.stroke();
 
+            if (curveMode === 'asset') {
+                ctx.beginPath(); ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
+                plotPoints.forEach((p, i) => {
+                    const x = paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
+                    const y = paddingTop + chartHeight - ((p.cash - min) / range) * chartHeight;
+                    if (i === 0) { ctx.moveTo(x, y); return; }
+                    const prevY = paddingTop + chartHeight - ((plotPoints[i - 1].cash - min) / range) * chartHeight;
+                    ctx.lineTo(x, prevY);
+                    ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            }
+
             window._curveGeom = { points: plotPoints, min, max, range, paddingLeft, paddingTop, chartWidth, chartHeight, stepX, totalPoints, zeroVal };
             initCurveScrub();
             drawCurveScrub();
@@ -1262,11 +1285,24 @@
             ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = p.val >= g.zeroVal ? '#059669' : '#e11d48'; ctx.fill();
             ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            if (curveMode === 'asset' && typeof p.cash === 'number') {
+                const cashY = g.paddingTop + g.chartHeight - ((p.cash - g.min) / g.range) * g.chartHeight;
+                ctx.beginPath(); ctx.arc(x, cashY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#3b82f6'; ctx.fill();
+                ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            }
             if (tip) {
                 const base = window._curveBase || globalInitialCapital;
                 const pct = base > 0 ? (curveMode === 'pnl' ? (p.val / base) * 100 : ((p.val - base) / base) * 100) : 0;
                 const valStr = (p.val < 0 ? '-$' : '$') + Math.abs(p.val).toFixed(2);
-                tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+                if (curveMode === 'asset' && typeof p.cash === 'number') {
+                    const gap = p.val - p.cash;
+                    const gpct = p.cash > 0 ? (gap / p.cash) * 100 : 0;
+                    const gapStr = (gap < 0 ? '-$' : '+$') + Math.abs(gap).toFixed(2);
+                    tip.textContent = `${p.date}  ·  자산 ${valStr}  ·  입금 $${p.cash.toFixed(2)}  ·  손익 ${gapStr} (${gpct >= 0 ? '+' : ''}${gpct.toFixed(1)}%)`;
+                } else {
+                    tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+                }
                 tip.classList.remove('hidden');
                 const parent = canvas.parentElement;
                 const px = x * (parent.clientWidth / canvas.width);
