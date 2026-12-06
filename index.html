@@ -324,25 +324,20 @@
                     <table class="w-full text-left whitespace-nowrap border-collapse">
                         <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
                             <tr>
-                                <th class="py-2 px-0 border-r border-slate-200 text-center" style="width:16px">||</th>
-                                <th class="p-2 border-r border-slate-200 text-center">Date</th>
+                                                                <th class="p-2 border-r border-slate-200 text-center">Date</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Pair / Ticker</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Dir</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Lev</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-center">Ent Price 1</th>
-                                <th class="p-2 border-r border-slate-200 text-center">Ent Qty 1</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-center">Ent Price 2</th>
-                                <th class="p-2 border-r border-slate-200 text-center">Ent Qty 2</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-center">Exit Price 1</th>
-                                <th class="p-2 border-r border-slate-200 text-center">Exit Qty 1</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-center">Exit Price 2</th>
-                                <th class="p-2 border-r border-slate-200 text-center">Exit Qty 2</th>
+                                <th class="p-2 border-r border-slate-200 section-divider text-center">Ent Price</th>
+                                <th class="p-2 border-r border-slate-200 text-center">Ent Qty</th>
+                                                                                                <th class="p-2 border-r border-slate-200 section-divider text-center">Exit Price</th>
+                                <th class="p-2 border-r border-slate-200 text-center">Exit Qty</th>
+                                <th class="p-2 border-r border-slate-200 section-divider text-center">Final Exit Price</th>
+                                <th class="p-2 border-r border-slate-200 text-center">Final Exit Qty</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Fees ($)</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-right">Net PnL ($)</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-right">Net PnL (%)</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-right">Acc. Return (%)</th>
-                                <th class="p-2 section-divider text-center">Actions</th>
-                            </tr>
+                                                                                            </tr>
                         </thead>
                         <tbody id="journal-tbody" class="divide-y divide-slate-200 text-slate-700"></tbody>
                     </table>
@@ -1516,15 +1511,14 @@
                 const scoreColor = scoreObj.scorePct >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800';
 
                 tr.innerHTML = `
-                    <td class="py-2 px-0 text-center font-extrabold text-slate-400 bg-slate-50/50 cursor-pointer border-r border-slate-200 text-[10px]">||</td>
                     <td class="p-1 border-r border-slate-200 text-center"><span class="tbl-text">${t.date || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold uppercase">${t.pair || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold ${t.dir === 'Long' ? 'text-emerald-600' : 'text-pink-600'}">${t.dir || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text">${t.lev || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.ent[0] || ''}</span></td>
                     <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.entQty[0] || ''}</span></td>
-                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.ent[1] || ''}</span></td>
-                    <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.entQty[1] || ''}</span></td>
+                    
+                    
                     <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.exit[0] || ''}</span></td>
                     <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.exitQty[0] || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.exit[1] || ''}</span></td>
@@ -1532,8 +1526,8 @@
                     <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text text-slate-500">${t.fees || ''}</span></td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right ${pnlColor}">$${m.netPnl.toFixed(3)}</td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right ${pnlColor}">${m.netPnlPct.toFixed(2)}%</td>
-                    <td class="p-2 border-r border-slate-200 section-divider text-right font-bold text-slate-900">${m.netPnlPct.toFixed(2)}%</td>
-                    <td class="p-2 section-divider text-center"></td>
+                    
+                    
                 `;
                 tbody.appendChild(tr);
             });
