@@ -79,9 +79,9 @@
         body.dark-mode .text-slate-700 { color: #cbd5e1; }
         body.dark-mode .text-slate-600 { color: #a8b3c2; }
         body.dark-mode .text-slate-500 { color: #94a3b8; }
-        body.dark-mode .border-slate-100 { border-color: #262626; }
-        body.dark-mode .border-slate-200 { border-color: #262626; }
-        body.dark-mode .border-slate-300 { border-color: #333333; }
+        body.dark-mode .border-slate-100 { border-color: #3d3d3d; }
+        body.dark-mode .border-slate-200 { border-color: #3d3d3d; }
+        body.dark-mode .border-slate-300 { border-color: #4a4a4a; }
         body.dark-mode .divide-slate-200 > * { border-color: #262626; }
         body.dark-mode .section-divider { border-left-color: #333333 !important; }
         body.dark-mode .status-gray { background-color: #1f2937 !important; color: #cbd5e1 !important; border-color: #374151 !important; }
@@ -129,17 +129,17 @@
         body #kpi-net-pnl-card.from-pink-600 #kpi-net-pnl, body #kpi-net-pnl-card.from-pink-600 #kpi-pnl-pct, body #kpi-net-pnl-card.from-pink-600 #kpi-daily-pct { color: #c05a6e; }
         body .val-pos { color: #3f8a5f; }
         body .val-neg { color: #c05a6e; }
-        body.dark-mode #kpi-net-pnl-card, body.dark-mode #kpi-total-asset-card { background-color: #0b0b0b; color: #e2e8f0; border-color: #333333; }
+        body.dark-mode #kpi-net-pnl-card, body.dark-mode #kpi-total-asset-card { background-color: #0b0b0b; color: #e2e8f0; border-color: #454545; }
         body.dark-mode #kpi-net-pnl-card .text-emerald-100, body.dark-mode #kpi-total-asset-card .text-emerald-100 { color: #94a3b8; }
         body.dark-mode #kpi-net-pnl-card .text-emerald-100\/80 { color: #94a3b8; }
-        body.dark-mode #kpi-net-pnl-card .border-white\/20, body.dark-mode #kpi-total-asset-card .border-white\/20 { border-color: #333333; }
+        body.dark-mode #kpi-net-pnl-card .border-white\/20, body.dark-mode #kpi-total-asset-card .border-white\/20 { border-color: #454545; }
         body.dark-mode #kpi-total-asset { color: #f1f5f9; }
         body.dark-mode #kpi-net-pnl-card.from-emerald-600 #kpi-net-pnl, body.dark-mode #kpi-net-pnl-card.from-emerald-600 #kpi-pnl-pct, body.dark-mode #kpi-net-pnl-card.from-emerald-600 #kpi-daily-pct { color: #7fbfa0; }
         body.dark-mode #kpi-net-pnl-card.from-pink-600 #kpi-net-pnl, body.dark-mode #kpi-net-pnl-card.from-pink-600 #kpi-pnl-pct, body.dark-mode #kpi-net-pnl-card.from-pink-600 #kpi-daily-pct { color: #dfa0a4; }
         body.dark-mode .val-pos { color: #7fbfa0; }
         body.dark-mode .val-neg { color: #dfa0a4; }
-        body.dark-mode .cal-day-profit { background-color: #0d0d0d; color: #7fbfa0; border-color: #38604a; }
-        body.dark-mode .cal-day-loss { background-color: #0d0d0d; color: #dfa0a4; border-color: #5c383f; }
+        body.dark-mode .cal-day-profit { background-color: #0d0d0d; color: #7fbfa0; border-color: #47805f; }
+        body.dark-mode .cal-day-loss { background-color: #0d0d0d; color: #dfa0a4; border-color: #75454e; }
         body.dark-mode .text-emerald-600 { color: #7fbfa0; }
         body.dark-mode .text-pink-600 { color: #dfa0a4; }
         body.dark-mode .text-rose-600 { color: #dfa0a4; }
@@ -147,7 +147,10 @@
         /* Borders slightly deeper (Lee 2026-12-06) */
         body:not(.dark-mode) .border-slate-200 { border-color: #cbd5e1; }
         body:not(.dark-mode) .border-slate-100 { border-color: #e2e8f0; }
-        body.dark-mode .fintech-card { border-color: #303030; }
+        body.dark-mode .fintech-card { border-color: #454545; }
+
+        /* KPI shell: no outer border (Lee 2026-12-06) */
+        body #kpi-shell, body.dark-mode #kpi-shell { border: none; box-shadow: none; background: transparent; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen text-xs overflow-x-hidden">
@@ -209,7 +212,7 @@
             </div>
 
             <!-- Bento-Box Style Top ALL-TIME KPI Bar -->
-            <div class="fintech-card p-3.5 flex-shrink-0">
+            <div id="kpi-shell" class="fintech-card p-3.5 flex-shrink-0">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5 items-stretch">
                     
                     <!-- Total Net PnL Card -->
