@@ -1187,8 +1187,20 @@
             const dataValues = curveMode === 'asset' ? plotPoints.flatMap(p => [p.val, p.cash]) : plotPoints.map(p => p.val);
             const curveBase = globalInitialCapital + Object.values(cashFlows).flat().reduce((s, r) => s + (r.type === 'deposit' ? r.amount : r.type === 'withdrawal' ? -r.amount : 0), 0);
             window._curveBase = curveBase;
-            const max = Math.max(...dataValues, curveMode === 'pnl' ? 10 : globalInitialCapital * 1.05);
-            const min = Math.min(...dataValues, curveMode === 'pnl' ? -10 : globalInitialCapital * 0.95);
+            let max, min;
+            if (curveMode === 'pnl') {
+                max = Math.max(...dataValues, 10);
+                min = Math.min(...dataValues, -10);
+            } else {
+                // Asset mode: scale to the visible window's own data (like PnL),
+                // not anchored to the initial capital — otherwise short windows
+                // (D/W) squash the line against the top of the chart.
+                const dMax = Math.max(...dataValues);
+                const dMin = Math.min(...dataValues);
+                const pad = Math.max((dMax - dMin) * 0.1, 1);
+                max = dMax + pad;
+                min = dMin - pad;
+            }
             const range = (max - min) || 1;
 
             const paddingLeft = 90;
