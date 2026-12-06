@@ -1299,8 +1299,12 @@
                     const gap = p.val - p.cash;
                     const gpct = p.cash > 0 ? (gap / p.cash) * 100 : 0;
                     const gapStr = (gap < 0 ? '-$' : '+$') + Math.abs(gap).toFixed(2);
-                    tip.textContent = `${p.date}  ·  자산 ${valStr}  ·  입금 $${p.cash.toFixed(2)}  ·  손익 ${gapStr} (${gpct >= 0 ? '+' : ''}${gpct.toFixed(1)}%)`;
+                    tip.style.whiteSpace = 'normal';
+                    tip.style.textAlign = 'left';
+                    tip.style.lineHeight = '1.5';
+                    tip.innerHTML = `자산 ${valStr}<br>입금 $${p.cash.toFixed(2)}<br>손익 ${gapStr} (${gpct >= 0 ? '+' : ''}${gpct.toFixed(1)}%)`;
                 } else {
+                    tip.style.whiteSpace = 'nowrap';
                     tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
                 }
                 tip.classList.remove('hidden');
