@@ -60,9 +60,37 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+    
+        /* ===== Dark (black) theme — toggled by #theme-toggle, saved in localStorage 'tj-theme' ===== */
+        body.dark-mode { background-color: #000000; color: #e2e8f0; color-scheme: dark; }
+        body.dark-mode .fintech-card { background-color: #0b0b0b; border-color: #262626; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.6); }
+        body.dark-mode .input-fintech { background-color: #111111; border-color: #333333; color: #f1f5f9; }
+        body.dark-mode .input-fintech:focus { background-color: #000000; border-color: #059669; }
+        body.dark-mode .tbl-input { background-color: #111111; border-color: #333333; color: #f1f5f9; }
+        body.dark-mode .tbl-input:focus { background-color: #050505; border-color: #059669; }
+        body.dark-mode .bg-white { background-color: #0b0b0b; }
+        body.dark-mode .bg-slate-50 { background-color: #050505; }
+        body.dark-mode .bg-slate-100 { background-color: #141414; }
+        body.dark-mode .bg-slate-200 { background-color: #1f1f1f; }
+        body.dark-mode .hover\:bg-slate-50:hover { background-color: #1a1a1a; }
+        body.dark-mode .hover\:bg-slate-100:hover { background-color: #1a1a1a; }
+        body.dark-mode .text-slate-900 { color: #f8fafc; }
+        body.dark-mode .text-slate-800 { color: #e2e8f0; }
+        body.dark-mode .text-slate-700 { color: #cbd5e1; }
+        body.dark-mode .text-slate-600 { color: #a8b3c2; }
+        body.dark-mode .text-slate-500 { color: #94a3b8; }
+        body.dark-mode .border-slate-100 { border-color: #262626; }
+        body.dark-mode .border-slate-200 { border-color: #262626; }
+        body.dark-mode .border-slate-300 { border-color: #333333; }
+        body.dark-mode .divide-slate-200 > * { border-color: #262626; }
+        body.dark-mode .section-divider { border-left-color: #333333 !important; }
+        body.dark-mode .status-gray { background-color: #1f2937 !important; color: #cbd5e1 !important; border-color: #374151 !important; }
+        body.dark-mode .cal-day-empty { background-color: #0d0d0d; color: #64748b; border-color: #1c1c1c; }
+        body.dark-mode ::-webkit-scrollbar-track { background: #111111; }
+</style>
 </head>
 <body class="flex flex-col min-h-screen text-xs overflow-x-hidden">
+    <script>try { if (localStorage.getItem('tj-theme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) {}</script>
 
     <!-- Safety Loading Shield (데이터 로딩 완료 전까지 화면을 완벽히 차단하여 디폴트값 노출 및 덮어쓰기 원천 방지) -->
     <div id="app-loading-screen" class="fixed inset-0 bg-slate-950 text-white flex flex-col items-center justify-center z-50 transition-opacity duration-300">
@@ -97,6 +125,7 @@
             </button>
             
             <button onclick="forceSyncData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-[11px] whitespace-nowrap">Reload</button>
+            <button id="theme-toggle" onclick="toggleTheme()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-[11px] whitespace-nowrap">🌙 Dark</button>
             <button onclick="openAddAssetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition flex items-center gap-1 cursor-pointer text-[11px] whitespace-nowrap">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Asset
             </button>
@@ -1911,6 +1940,19 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadCloudData(); // 페이지 로드 시 클라우드 데이터를 확실히 가져온 뒤 로딩 실드 해제
         });
+    </script>
+
+    <script>
+        function syncThemeButton() {
+            var b = document.getElementById('theme-toggle');
+            if (b) b.textContent = document.body.classList.contains('dark-mode') ? '☀️ Light' : '🌙 Dark';
+        }
+        function toggleTheme() {
+            var dark = document.body.classList.toggle('dark-mode');
+            try { localStorage.setItem('tj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeButton();
+        }
+        syncThemeButton();
     </script>
 </body>
 </html>
