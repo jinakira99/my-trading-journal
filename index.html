@@ -151,6 +151,14 @@
 
         /* KPI shell: no outer border (Lee 2026-12-06) */
         body #kpi-shell, body.dark-mode #kpi-shell { border: none; box-shadow: none; background: transparent; }
+
+        /* Simple header (Lee 2026-12-06) */
+        .hdr-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; transition: background-color 0.15s; }
+        .hdr-btn:hover { background-color: #f1f5f9; }
+        body.dark-mode .hdr-btn { background-color: #111111; color: #e2e8f0; border-color: #454545; }
+        body.dark-mode .hdr-btn:hover { background-color: #1a1a1a; }
+        body #cloud-status-badge { background-color: #f0f7f2; color: #3f8a5f; border-color: #b7d8c2; }
+        body.dark-mode #cloud-status-badge { background-color: #0d1f14; color: #7fbfa0; border-color: #2c4a38; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen text-xs overflow-x-hidden">
@@ -165,34 +173,14 @@
     </div>
 
     <!-- Top Ticker Bar -->
-    <div class="bg-slate-900 text-slate-300 px-3 py-2 flex items-center justify-between flex-shrink-0 text-xs gap-3 border-b border-slate-800 overflow-x-auto no-scrollbar">
-        <div class="flex items-center gap-2 flex-shrink-0">
-            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
-            <span class="font-bold uppercase tracking-wider text-slate-300 text-xs whitespace-nowrap">Market Watch</span>
-        </div>
-        
-        <div id="ticker-container" class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1 no-scrollbar"></div>
-        
+    <div class="px-4 lg:px-6 py-3 flex items-center justify-between flex-shrink-0 gap-3">
+        <h1 class="text-lg font-black text-slate-900 tracking-tight whitespace-nowrap">Investment Dashboard</h1>
         <div class="flex items-center gap-1.5 flex-shrink-0">
-            <span id="cloud-status-badge" class="text-[11px] text-emerald-400 font-semibold px-2 py-1 bg-emerald-950/60 rounded-lg border border-emerald-800 whitespace-nowrap">Synced</span>
-            
-            <button onclick="openCashFlowModal(null)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer text-xs whitespace-nowrap shadow-sm">
-                <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Deposit/Withdraw
-            </button>
-
-            <button onclick="openCompoundCalcModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition flex items-center gap-1 cursor-pointer text-[11px] whitespace-nowrap">
+            <span id="cloud-status-badge" class="text-[11px] font-semibold px-2 py-1 rounded-lg border whitespace-nowrap">Synced</span>
+            <button onclick="openCompoundCalcModal()" class="hdr-btn">
                 <i data-lucide="percent" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Calc</span>
             </button>
-
-            <button onclick="clearAllImages()" class="bg-slate-800 hover:bg-rose-950 text-rose-400 border border-rose-900 px-2.5 py-1 rounded-lg font-semibold transition flex items-center gap-1 cursor-pointer text-[11px] whitespace-nowrap" title="전체 차트 이미지 지우기">
-                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Clear All Images</span>
-            </button>
-            
-            <button onclick="forceSyncData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-[11px] whitespace-nowrap">Reload</button>
-            <button id="theme-toggle" onclick="toggleTheme()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-[11px] whitespace-nowrap">🌙 Dark</button>
-            <button onclick="openAddAssetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold transition flex items-center gap-1 cursor-pointer text-[11px] whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Asset
-            </button>
+            <button id="theme-toggle" onclick="toggleTheme()" class="hdr-btn">&#127769; Dark</button>
         </div>
     </div>
 
@@ -204,13 +192,6 @@
         
 
         <main class="flex-1 flex flex-col p-4 lg:p-6 gap-4 min-w-[300px]">
-            <div class="flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center gap-2">
-                    <h2 class="text-base font-black text-slate-900 tracking-tight">GLOBAL ALL-TIME DASHBOARD</h2>
-                    <span class="text-xs font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full">Overall Performance</span>
-                </div>
-            </div>
-
             <!-- Bento-Box Style Top ALL-TIME KPI Bar -->
             <div id="kpi-shell" class="fintech-card p-3.5 flex-shrink-0">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5 items-stretch">
@@ -1984,6 +1965,7 @@
 
         function renderTickerBar() {
             const container = document.getElementById('ticker-container');
+            if (!container) return;
             container.innerHTML = trackedAssets.map((a, i) => `
                 <div onclick="openAssetExternalLink('${a.ticker}')" class="flex items-center gap-2 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-xl shrink-0 text-xs whitespace-nowrap cursor-pointer transition" title="클릭시 트레이딩뷰/야후 차트 페이지로 이동">
                     <span class="text-slate-300 font-semibold">${a.name}</span>
