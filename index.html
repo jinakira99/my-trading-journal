@@ -16,23 +16,23 @@
         body { background-color: #f8fafc; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         .fintech-card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04); }
         .input-fintech { background-color: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; }
-        .input-fintech:focus { border-color: #059669; outline: none; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
+        .input-fintech:focus { border-color: #4f9d6c; outline: none; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
         .tbl-input { background-color: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; text-align: center; width: 100%; min-width: 65px; padding: 4px 6px; border-radius: 6px; }
-        .tbl-input:focus { border-color: #059669; outline: none; background-color: #f8fafc; }
+        .tbl-input:focus { border-color: #4f9d6c; outline: none; background-color: #f8fafc; }
         
-        .status-green { background-color: #d1fae5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; }
-        .status-pink { background-color: #fce7f3 !important; color: #9d174d !important; border: 1px solid #fbcfe8 !important; }
+        .status-green { background-color: #dcefe3 !important; color: #2f6b4c !important; border: 1px solid #b7d8c2 !important; }
+        .status-pink { background-color: #f6e0e3 !important; color: #a34a56 !important; border: 1px solid #e3bcc0 !important; }
         .status-gray { background-color: #f1f5f9 !important; color: #475569 !important; border: 1px solid #cbd5e1 !important; }
 
-        .row-profit { background-color: rgba(209, 250, 229, 0.25) !important; border-left: 4px solid #059669 !important; cursor: pointer; }
-        .row-profit:hover { background-color: rgba(209, 250, 229, 0.5) !important; }
-        .row-loss { background-color: rgba(252, 231, 243, 0.45) !important; border-left: 4px solid #e11d48 !important; cursor: pointer; }
-        .row-loss:hover { background-color: rgba(252, 231, 243, 0.7) !important; }
+        .row-profit { background-color: transparent !important; border-left: 7px solid #4f9d6c !important; cursor: pointer; }
+        .row-profit:hover { background-color: rgba(79, 157, 108, 0.07) !important; }
+        .row-loss { background-color: transparent !important; border-left: 7px solid #cf7076 !important; cursor: pointer; }
+        .row-loss:hover { background-color: rgba(207, 112, 118, 0.07) !important; }
 
         .section-divider { border-left: 1px solid #cbd5e1 !important; }
         
         .resizer-left, .resizer-right { width: 5px; cursor: col-resize; background-color: transparent; transition: background-color 0.2s; z-index: 20; flex-shrink: 0; }
-        .resizer-left:hover, .resizer-right:hover, .resizing { background-color: #059669 !important; }
+        .resizer-left:hover, .resizer-right:hover, .resizing { background-color: #4f9d6c !important; }
 
         .top-scrollbar-wrapper { transform: rotateX(180deg); overflow-x: auto; }
         .top-scrollbar-wrapper > table { transform: rotateX(180deg); }
@@ -49,10 +49,10 @@
             transform: scale(1.02);
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
-        .cal-day-profit { background-color: #10b981; color: #ffffff; border: 1px solid #059669; }
+        .cal-day-profit { background-color: #57a773; color: #ffffff; border: 1px solid #478a63; }
         .cal-pnl { font-size: clamp(10px, 3vw, 14px); white-space: nowrap; }
         .cal-pct { font-size: clamp(9px, 2.7vw, 12px); white-space: nowrap; }
-        .cal-day-loss { background-color: #f43f5e; color: #ffffff; border: 1px solid #e11d48; }
+        .cal-day-loss { background-color: #d9777e; color: #ffffff; border: 1px solid #c05f66; }
         .cal-day-empty { background-color: #f8fafc; color: #64748b; border: 1px solid #f1f5f9; }
 
         @media (max-width: 1023px) { #sidebar-left, #sidebar-right { width: 100% !important; } }
@@ -65,9 +65,9 @@
         body.dark-mode { background-color: #000000; color: #e2e8f0; color-scheme: dark; }
         body.dark-mode .fintech-card { background-color: #0b0b0b; border-color: #262626; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.6); }
         body.dark-mode .input-fintech { background-color: #111111; border-color: #333333; color: #f1f5f9; }
-        body.dark-mode .input-fintech:focus { background-color: #000000; border-color: #059669; }
+        body.dark-mode .input-fintech:focus { background-color: #000000; border-color: #4f9d6c; }
         body.dark-mode .tbl-input { background-color: #111111; border-color: #333333; color: #f1f5f9; }
-        body.dark-mode .tbl-input:focus { background-color: #050505; border-color: #059669; }
+        body.dark-mode .tbl-input:focus { background-color: #050505; border-color: #4f9d6c; }
         body.dark-mode .bg-white { background-color: #0b0b0b; }
         body.dark-mode .bg-slate-50 { background-color: #050505; }
         body.dark-mode .bg-slate-100 { background-color: #141414; }
@@ -87,6 +87,41 @@
         body.dark-mode .status-gray { background-color: #1f2937 !important; color: #cbd5e1 !important; border-color: #374151 !important; }
         body.dark-mode .cal-day-empty { background-color: #0d0d0d; color: #64748b; border-color: #1c1c1c; }
         body.dark-mode ::-webkit-scrollbar-track { background: #111111; }
+
+        /* ===== Soft palette (both modes, Lee 2026-12-06): muted green/red instead of vivid emerald/rose ===== */
+        body .bg-emerald-600 { background-color: #4f9d6c; }
+        body .bg-emerald-500 { background-color: #63ad82; }
+        body .hover\:bg-emerald-500:hover { background-color: #548f6e; }
+        body .bg-emerald-100 { background-color: #dcefe3; }
+        body .text-emerald-600 { color: #3f8a5f; }
+        body .text-emerald-500 { color: #4f9d6c; }
+        body .text-emerald-400 { color: #83c4a2; }
+        body .text-emerald-800 { color: #2f6b4c; }
+        body .border-emerald-500 { border-color: #4f9d6c; }
+        body .border-emerald-800 { border-color: #2c5741; }
+        body .from-emerald-600 { --tw-gradient-from: #4f9d6c var(--tw-gradient-via-position); --tw-gradient-to: rgb(79 157 108 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-via-stops); }
+        body .to-teal-700 { --tw-gradient-to: #3a7d63 var(--tw-gradient-to-position); }
+        body .from-pink-600 { --tw-gradient-from: #c05a6e var(--tw-gradient-via-position); --tw-gradient-to: rgb(192 90 110 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-via-stops); }
+        body .to-rose-700 { --tw-gradient-to: #a34a56 var(--tw-gradient-to-position); }
+        body .bg-rose-500 { background-color: #d9777e; }
+        body .bg-rose-600 { background-color: #c95f66; }
+        body .text-rose-500 { color: #c95f66; }
+        body .text-rose-600 { color: #bd545b; }
+        body .text-rose-400 { color: #dfa0a4; }
+        body .text-pink-600 { color: #c05a6e; }
+        body .bg-pink-100 { background-color: #f6e0e3; }
+        body .text-pink-800 { color: #a34a56; }
+        body .bg-pink-500 { background-color: #d9777e; }
+        body .hover\:bg-pink-50:hover { background-color: rgba(201, 95, 102, 0.08); }
+        /* Dark-mode gray fixes: calendar padding cells + log binder cell + pale chips */
+        body.dark-mode .bg-slate-50\/40 { background-color: #0d0d0d; }
+        body.dark-mode .bg-slate-50\/50 { background-color: #111111; }
+        body.dark-mode .bg-emerald-100 { background-color: #16281e; }
+        body.dark-mode .bg-pink-100 { background-color: #2b1a1e; }
+        body.dark-mode .text-emerald-800 { color: #8fc7a5; }
+        body.dark-mode .text-pink-800 { color: #dfa0a4; }
+        body.dark-mode .status-green { background-color: #16281e !important; color: #8fc7a5 !important; border-color: #2c4a38 !important; }
+        body.dark-mode .status-pink { background-color: #2b1a1e !important; color: #dfa0a4 !important; border-color: #4a2c31 !important; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen text-xs overflow-x-hidden">
@@ -1287,7 +1322,7 @@
             // that same date — it steps up over time — not a flat total.
             const refOf = p => (curveMode === 'asset' && typeof p.cash === 'number') ? p.cash : zeroVal;
             if (totalPoints === 1) {
-                ctx.beginPath(); ctx.strokeStyle = plotPoints[0].val >= refOf(plotPoints[0]) ? '#059669' : '#e11d48';
+                ctx.beginPath(); ctx.strokeStyle = plotPoints[0].val >= refOf(plotPoints[0]) ? '#4f9d6c' : '#c95f66';
                 ctx.arc(xOf(0), yOf(plotPoints[0].val), 1.5, 0, Math.PI * 2); ctx.stroke();
             }
             for (let i = 1; i < totalPoints; i++) {
@@ -1296,15 +1331,15 @@
                 const dA = a.val - refOf(a), dB = b.val - refOf(b);
                 const aUp = dA >= 0, bUp = dB >= 0;
                 if (aUp === bUp) {
-                    ctx.beginPath(); ctx.strokeStyle = aUp ? '#059669' : '#e11d48';
+                    ctx.beginPath(); ctx.strokeStyle = aUp ? '#4f9d6c' : '#c95f66';
                     ctx.moveTo(xA, yA); ctx.lineTo(xB, yB); ctx.stroke();
                 } else {
                     const t = dA / (dA - dB);
                     const xZ = xA + (xB - xA) * t;
                     const yZ = yOf(refOf(a) + (refOf(b) - refOf(a)) * t);
-                    ctx.beginPath(); ctx.strokeStyle = aUp ? '#059669' : '#e11d48';
+                    ctx.beginPath(); ctx.strokeStyle = aUp ? '#4f9d6c' : '#c95f66';
                     ctx.moveTo(xA, yA); ctx.lineTo(xZ, yZ); ctx.stroke();
-                    ctx.beginPath(); ctx.strokeStyle = bUp ? '#059669' : '#e11d48';
+                    ctx.beginPath(); ctx.strokeStyle = bUp ? '#4f9d6c' : '#c95f66';
                     ctx.moveTo(xZ, yZ); ctx.lineTo(xB, yB); ctx.stroke();
                 }
             }
@@ -1345,7 +1380,7 @@
             ctx.beginPath(); ctx.moveTo(x, g.paddingTop); ctx.lineTo(x, g.paddingTop + g.chartHeight); ctx.stroke();
             ctx.setLineDash([]);
             ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-            ctx.fillStyle = p.val >= ((curveMode === 'asset' && typeof p.cash === 'number') ? p.cash : g.zeroVal) ? '#059669' : '#e11d48'; ctx.fill();
+            ctx.fillStyle = p.val >= ((curveMode === 'asset' && typeof p.cash === 'number') ? p.cash : g.zeroVal) ? '#4f9d6c' : '#c95f66'; ctx.fill();
             ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
             if (curveMode === 'asset' && typeof p.cash === 'number') {
                 const cashY = g.paddingTop + g.chartHeight - ((p.cash - g.min) / g.range) * g.chartHeight;
@@ -1367,8 +1402,8 @@
                     tip.style.background = 'transparent';
                     tip.style.boxShadow = 'none';
                     tip.style.padding = '0';
-                    const assetColor = p.val >= p.cash ? '#059669' : '#e11d48';
-                    const gapColor = gap >= 0 ? '#059669' : '#e11d48';
+                    const assetColor = p.val >= p.cash ? '#4f9d6c' : '#c95f66';
+                    const gapColor = gap >= 0 ? '#4f9d6c' : '#c95f66';
                     tip.innerHTML = `<span style="color:${assetColor}">${valStr}</span><br><span style="color:#64748b">$${p.cash.toFixed(2)}</span><br><span style="color:${gapColor}">${gapStr}</span>`;
                 } else {
                     tip.style.whiteSpace = 'nowrap';
