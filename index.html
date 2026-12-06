@@ -19,6 +19,7 @@
         .input-fintech:focus { border-color: #4f9d6c; outline: none; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
         .tbl-input { background-color: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; text-align: center; width: 100%; min-width: 65px; padding: 4px 6px; border-radius: 6px; }
         .tbl-input:focus { border-color: #4f9d6c; outline: none; background-color: #f8fafc; }
+        .tbl-text { display: block; text-align: center; padding: 4px 6px; }
         
         .status-green { background-color: #dcefe3 !important; color: #2f6b4c !important; border: 1px solid #b7d8c2 !important; }
         .status-pink { background-color: #f6e0e3 !important; color: #a34a56 !important; border: 1px solid #e3bcc0 !important; }
@@ -1516,28 +1517,23 @@
 
                 tr.innerHTML = `
                     <td class="p-2 text-center font-extrabold text-slate-400 bg-slate-50/50 cursor-pointer border-r border-slate-200">||</td>
-                    <td class="p-1 border-r border-slate-200 text-center"><input type="date" value="${t.date || ''}" onchange="updateTradeValue(${idx}, 'date', null, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider text-center"><input type="text" value="${t.pair || ''}" placeholder="TICKER" onchange="updateTradeValue(${idx}, 'pair', null, this.value)" class="tbl-input font-bold uppercase"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider text-center">
-                        <select onchange="updateTradeValue(${idx}, 'dir', null, this.value)" class="tbl-input font-bold ${t.dir === 'Long' ? 'text-emerald-600' : 'text-pink-600'}">
-                            <option value="Long" ${t.dir === 'Long' ? 'selected' : ''}>Long</option>
-                            <option value="Short" ${t.dir === 'Short' ? 'selected' : ''}>Short</option>
-                        </select>
-                    </td>
-                    <td class="p-1 border-r border-slate-200 section-divider text-center"><input type="number" value="${t.lev || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'lev', null, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.ent[0] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'ent', 0, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200"><input type="number" value="${t.entQty[0] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'entQty', 0, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.ent[1] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'ent', 1, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200"><input type="number" value="${t.entQty[1] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'entQty', 1, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.exit[0] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'exit', 0, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200"><input type="number" value="${t.exitQty[0] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'exitQty', 0, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.exit[1] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'exit', 1, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200"><input type="number" value="${t.exitQty[1] || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'exitQty', 1, this.value)" class="tbl-input"></td>
-                    <td class="p-1 border-r border-slate-200 section-divider"><input type="number" value="${t.fees || ''}" placeholder="0" onchange="updateTradeValue(${idx}, 'fees', null, this.value)" class="tbl-input text-slate-500"></td>
+                    <td class="p-1 border-r border-slate-200 text-center"><span class="tbl-text">${t.date || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold uppercase">${t.pair || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold ${t.dir === 'Long' ? 'text-emerald-600' : 'text-pink-600'}">${t.dir || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text">${t.lev || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.ent[0] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.entQty[0] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.ent[1] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.entQty[1] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.exit[0] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.exitQty[0] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.exit[1] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200"><span class="tbl-text">${t.exitQty[1] || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text text-slate-500">${t.fees || ''}</span></td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right ${pnlColor}">$${m.netPnl.toFixed(3)}</td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right ${pnlColor}">${m.netPnlPct.toFixed(2)}%</td>
                     <td class="p-2 border-r border-slate-200 section-divider text-right font-bold text-slate-900">${m.netPnlPct.toFixed(2)}%</td>
-                    <td class="p-2 section-divider text-center"><button onclick="deleteTrade(${idx})" title="Delete" class="p-1 hover:bg-pink-50 text-slate-400 hover:text-pink-600 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                    <td class="p-2 section-divider text-center"></td>
                 `;
                 tbody.appendChild(tr);
             });
