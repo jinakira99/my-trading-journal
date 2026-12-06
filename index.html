@@ -203,7 +203,7 @@
 
                     <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 mb-1">
                         <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-emerald-600"></span>총자산 (P&amp;L 포함)</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-blue-500"></span>입금 누적 (내 현금)</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-4 border-t-2 border-dotted border-slate-400"></span>입금 누적 (내 현금)</span>
                     </div>
 
                     <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
@@ -1261,7 +1261,7 @@
             ctx.stroke();
 
             if (curveMode === 'asset') {
-                ctx.beginPath(); ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
                 plotPoints.forEach((p, i) => {
                     const x = paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
                     const y = paddingTop + chartHeight - ((p.cash - min) / range) * chartHeight;
@@ -1271,6 +1271,7 @@
                     ctx.lineTo(x, y);
                 });
                 ctx.stroke();
+                ctx.setLineDash([]);
             }
 
             window._curveGeom = { points: plotPoints, min, max, range, paddingLeft, paddingTop, chartWidth, chartHeight, stepX, totalPoints, zeroVal };
@@ -1300,7 +1301,7 @@
             if (curveMode === 'asset' && typeof p.cash === 'number') {
                 const cashY = g.paddingTop + g.chartHeight - ((p.cash - g.min) / g.range) * g.chartHeight;
                 ctx.beginPath(); ctx.arc(x, cashY, 4, 0, Math.PI * 2);
-                ctx.fillStyle = '#3b82f6'; ctx.fill();
+                ctx.fillStyle = '#94a3b8'; ctx.fill();
                 ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
             }
             if (tip) {
@@ -1319,7 +1320,7 @@
                     tip.style.padding = '0';
                     const assetColor = p.val >= p.cash ? '#059669' : '#e11d48';
                     const gapColor = gap >= 0 ? '#059669' : '#e11d48';
-                    tip.innerHTML = `<span style="color:${assetColor}">${valStr}</span><br><span style="color:#3b82f6">$${p.cash.toFixed(2)}</span><br><span style="color:${gapColor}">${gapStr}</span>`;
+                    tip.innerHTML = `<span style="color:${assetColor}">${valStr}</span><br><span style="color:#64748b">$${p.cash.toFixed(2)}</span><br><span style="color:${gapColor}">${gapStr}</span>`;
                 } else {
                     tip.style.whiteSpace = 'nowrap';
                     tip.style.fontSize = '';
