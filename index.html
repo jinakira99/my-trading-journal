@@ -203,7 +203,7 @@
 
                     <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 mb-1">
                         <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-emerald-600"></span>총자산 (P&amp;L 포함)</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-4 border-t-2 border-dotted border-slate-400"></span>입금 누적 (내 현금)</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[2px] rounded bg-slate-400"></span>입금 누적 (내 현금)</span>
                     </div>
 
                     <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
@@ -1230,7 +1230,7 @@
             ctx.setLineDash([]);
 
             const zeroVal = curveMode === 'pnl' ? 0 : curveBase;
-            if (zeroVal >= min && zeroVal <= max) {
+            if (curveMode === 'pnl' && zeroVal >= min && zeroVal <= max) {
                 const zeroY = paddingTop + chartHeight - ((zeroVal - min) / range) * chartHeight;
                 ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
                 ctx.beginPath(); ctx.moveTo(paddingLeft, zeroY); ctx.lineTo(canvas.width - 15, zeroY); ctx.stroke();
@@ -1261,7 +1261,7 @@
             ctx.stroke();
 
             if (curveMode === 'asset') {
-                ctx.beginPath(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+                ctx.beginPath(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
                 plotPoints.forEach((p, i) => {
                     const x = paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
                     const y = paddingTop + chartHeight - ((p.cash - min) / range) * chartHeight;
