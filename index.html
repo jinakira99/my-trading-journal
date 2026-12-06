@@ -1249,16 +1249,31 @@
                 }
             });
 
-            const lastVal = dataValues[dataValues.length - 1];
-            const lineColor = lastVal >= zeroVal ? '#059669' : '#e11d48';
-
-            ctx.beginPath(); ctx.strokeStyle = lineColor; ctx.lineWidth = 2.5;
-            plotPoints.forEach((p, i) => {
-                const x = paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
-                const y = paddingTop + chartHeight - ((p.val - min) / range) * chartHeight;
-                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            });
-            ctx.stroke();
+            // Main line is colored per segment: green at/above the zero line,
+            // red below it, splitting exactly at the crossing point.
+            ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+            const yOf = v => paddingTop + chartHeight - ((v - min) / range) * chartHeight;
+            const xOf = i => paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
+            if (totalPoints === 1) {
+                ctx.beginPath(); ctx.strokeStyle = plotPoints[0].val >= zeroVal ? '#059669' : '#e11d48';
+                ctx.arc(xOf(0), yOf(plotPoints[0].val), 1.5, 0, Math.PI * 2); ctx.stroke();
+            }
+            for (let i = 1; i < totalPoints; i++) {
+                const a = plotPoints[i - 1], b = plotPoints[i];
+                const xA = xOf(i - 1), xB = xOf(i), yA = yOf(a.val), yB = yOf(b.val);
+                const aUp = a.val >= zeroVal, bUp = b.val >= zeroVal;
+                if (aUp === bUp) {
+                    ctx.beginPath(); ctx.strokeStyle = aUp ? '#059669' : '#e11d48';
+                    ctx.moveTo(xA, yA); ctx.lineTo(xB, yB); ctx.stroke();
+                } else {
+                    const t = (zeroVal - a.val) / (b.val - a.val);
+                    const xZ = xA + (xB - xA) * t, yZ = yOf(zeroVal);
+                    ctx.beginPath(); ctx.strokeStyle = aUp ? '#059669' : '#e11d48';
+                    ctx.moveTo(xA, yA); ctx.lineTo(xZ, yZ); ctx.stroke();
+                    ctx.beginPath(); ctx.strokeStyle = bUp ? '#059669' : '#e11d48';
+                    ctx.moveTo(xZ, yZ); ctx.lineTo(xB, yB); ctx.stroke();
+                }
+            }
 
             if (curveMode === 'asset') {
                 ctx.beginPath(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
