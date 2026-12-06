@@ -1980,6 +1980,7 @@
             var dark = document.body.classList.toggle('dark-mode');
             try { localStorage.setItem('tj-theme', dark ? 'dark' : 'light'); } catch (e) {}
             syncThemeButton();
+            if (typeof renderChart === 'function') renderChart();
         }
         syncThemeButton();
     </script>
