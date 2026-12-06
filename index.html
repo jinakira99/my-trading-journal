@@ -1302,10 +1302,18 @@
                     tip.style.textAlign = 'left';
                     tip.style.lineHeight = '1.45';
                     tip.style.fontSize = '10px';
-                    tip.innerHTML = `${valStr}<br>$${p.cash.toFixed(2)}<br>${gapStr}`;
+                    tip.style.background = 'transparent';
+                    tip.style.boxShadow = 'none';
+                    tip.style.padding = '0';
+                    const assetColor = p.val >= p.cash ? '#059669' : '#e11d48';
+                    const gapColor = gap >= 0 ? '#059669' : '#e11d48';
+                    tip.innerHTML = `<span style="color:${assetColor}">${valStr}</span><br><span style="color:#3b82f6">$${p.cash.toFixed(2)}</span><br><span style="color:${gapColor}">${gapStr}</span>`;
                 } else {
                     tip.style.whiteSpace = 'nowrap';
                     tip.style.fontSize = '';
+                    tip.style.background = '';
+                    tip.style.boxShadow = '';
+                    tip.style.padding = '';
                     tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
                 }
                 tip.classList.remove('hidden');
