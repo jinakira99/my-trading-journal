@@ -1271,29 +1271,24 @@
             }
             const range = (max - min) || 1;
 
-            const paddingLeft = 90;
-            const paddingBottom = 28;
-            const paddingTop = 15;
-            const chartWidth = canvas.width - paddingLeft - 15;
+            const paddingLeft = 36;
+            const paddingBottom = 20;
+            const paddingTop = 8;
+            const chartWidth = canvas.width - paddingLeft - 6;
             const chartHeight = canvas.height - paddingTop - paddingBottom;
 
-            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+            const isDark = document.body.classList.contains('dark-mode');
+            const axisColor = isDark ? '#ffffff' : '#0f172a';
+            ctx.strokeStyle = isDark ? '#2b2b2b' : '#e2e8f0'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
             const gridRows = 4;
             for (let i = 0; i <= gridRows; i++) {
                 const y = paddingTop + (chartHeight / gridRows) * i;
-                ctx.beginPath(); ctx.moveTo(paddingLeft, y); ctx.lineTo(canvas.width - 15, y); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(paddingLeft, y); ctx.lineTo(canvas.width - 6, y); ctx.stroke();
 
                 const gridVal = max - (range / gridRows) * i;
-                let pctVal = 0;
-                if (curveMode === 'pnl') {
-                    pctVal = curveBase > 0 ? (gridVal / curveBase) * 100 : 0;
-                } else {
-                    pctVal = curveBase > 0 ? ((gridVal - curveBase) / curveBase) * 100 : 0;
-                }
-                const pctStr = (pctVal >= 0 ? '+' : '') + pctVal.toFixed(1) + '%';
 
-                ctx.fillStyle = '#475569'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
-                ctx.fillText(`$${Math.round(gridVal)} (${pctStr})`, paddingLeft - 6, y + 4);
+                ctx.fillStyle = axisColor; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+                ctx.fillText(`$${Math.round(gridVal)}`, paddingLeft - 4, y + 3);
             }
             ctx.setLineDash([]);
 
@@ -1301,13 +1296,13 @@
             if (curveMode === 'pnl' && zeroVal >= min && zeroVal <= max) {
                 const zeroY = paddingTop + chartHeight - ((zeroVal - min) / range) * chartHeight;
                 ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
-                ctx.beginPath(); ctx.moveTo(paddingLeft, zeroY); ctx.lineTo(canvas.width - 15, zeroY); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(paddingLeft, zeroY); ctx.lineTo(canvas.width - 6, zeroY); ctx.stroke();
             }
 
             const totalPoints = plotPoints.length;
             const stepX = chartWidth / (totalPoints - 1 || 1);
 
-            ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillStyle = axisColor; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
             const labelInterval = Math.max(1, Math.floor(totalPoints / 4));
 
             plotPoints.forEach((p, idx) => {
