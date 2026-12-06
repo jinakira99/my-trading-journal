@@ -1254,20 +1254,25 @@
             ctx.lineWidth = 2.5; ctx.lineCap = 'round';
             const yOf = v => paddingTop + chartHeight - ((v - min) / range) * chartHeight;
             const xOf = i => paddingLeft + (totalPoints === 1 ? chartWidth / 2 : i * stepX);
+            // In asset mode the comparison line is the deposit (cash) line at
+            // that same date — it steps up over time — not a flat total.
+            const refOf = p => (curveMode === 'asset' && typeof p.cash === 'number') ? p.cash : zeroVal;
             if (totalPoints === 1) {
-                ctx.beginPath(); ctx.strokeStyle = plotPoints[0].val >= zeroVal ? '#059669' : '#e11d48';
+                ctx.beginPath(); ctx.strokeStyle = plotPoints[0].val >= refOf(plotPoints[0]) ? '#059669' : '#e11d48';
                 ctx.arc(xOf(0), yOf(plotPoints[0].val), 1.5, 0, Math.PI * 2); ctx.stroke();
             }
             for (let i = 1; i < totalPoints; i++) {
                 const a = plotPoints[i - 1], b = plotPoints[i];
                 const xA = xOf(i - 1), xB = xOf(i), yA = yOf(a.val), yB = yOf(b.val);
-                const aUp = a.val >= zeroVal, bUp = b.val >= zeroVal;
+                const dA = a.val - refOf(a), dB = b.val - refOf(b);
+                const aUp = dA >= 0, bUp = dB >= 0;
                 if (aUp === bUp) {
                     ctx.beginPath(); ctx.strokeStyle = aUp ? '#059669' : '#e11d48';
                     ctx.moveTo(xA, yA); ctx.lineTo(xB, yB); ctx.stroke();
                 } else {
-                    const t = (zeroVal - a.val) / (b.val - a.val);
-                    const xZ = xA + (xB - xA) * t, yZ = yOf(zeroVal);
+                    const t = dA / (dA - dB);
+                    const xZ = xA + (xB - xA) * t;
+                    const yZ = yOf(refOf(a) + (refOf(b) - refOf(a)) * t);
                     ctx.beginPath(); ctx.strokeStyle = aUp ? '#059669' : '#e11d48';
                     ctx.moveTo(xA, yA); ctx.lineTo(xZ, yZ); ctx.stroke();
                     ctx.beginPath(); ctx.strokeStyle = bUp ? '#059669' : '#e11d48';
@@ -1311,7 +1316,7 @@
             ctx.beginPath(); ctx.moveTo(x, g.paddingTop); ctx.lineTo(x, g.paddingTop + g.chartHeight); ctx.stroke();
             ctx.setLineDash([]);
             ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-            ctx.fillStyle = p.val >= g.zeroVal ? '#059669' : '#e11d48'; ctx.fill();
+            ctx.fillStyle = p.val >= ((curveMode === 'asset' && typeof p.cash === 'number') ? p.cash : g.zeroVal) ? '#059669' : '#e11d48'; ctx.fill();
             ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
             if (curveMode === 'asset' && typeof p.cash === 'number') {
                 const cashY = g.paddingTop + g.chartHeight - ((p.cash - g.min) / g.range) * g.chartHeight;
