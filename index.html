@@ -315,7 +315,7 @@
 
                     <!-- Month Selector Tabs for Journal Filters -->
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                        <span class="text-xs font-bold text-slate-400">Log Month Filter:</span>
+                        
                         <div id="month-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
                     </div>
                 </div>
@@ -713,7 +713,10 @@
             let loadedOk = false;
             if (isFirebaseActive) {
                 try {
-                    const doc = await db.collection("journals").doc("main_journal").get();
+                    const doc = await Promise.race([
+                        db.collection("journals").doc("main_journal").get(),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error('load timeout')), 8000))
+                    ]);
                     if (doc.exists) {
                         applyLoadedData(doc.data());
                         loadedOk = true;
