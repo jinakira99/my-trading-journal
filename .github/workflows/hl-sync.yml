@@ -1,0 +1,22 @@
+name: HL Journal Sync
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: hl-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run HL sync
+        run: |
+          code=0
+          python3 hl_sync.py --apply || code=$?
+          if [ "$code" -eq 2 ]; then echo "Transient HL data inconsistency - skipped"; exit 0; fi
+          exit $code
