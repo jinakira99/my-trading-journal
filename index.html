@@ -25,19 +25,20 @@
         .status-pink { background-color: #ffe4e6 !important; color: #9f1239 !important; border: 1px solid #fda4af !important; }
         .status-gray { background-color: #f1f5f9 !important; color: #475569 !important; border: 1px solid #cbd5e1 !important; }
 
-        .row-profit { background-color: transparent !important; border-left: 7px solid #059669 !important; cursor: pointer; }
+        .row-profit { background-color: transparent !important; cursor: pointer; }
         .row-profit:hover { background-color: rgba(79, 157, 108, 0.07) !important; }
-        .row-loss { background-color: transparent !important; border-left: 7px solid #f43f5e !important; cursor: pointer; }
+        .row-loss { background-color: transparent !important; cursor: pointer; }
         .row-loss:hover { background-color: rgba(207, 112, 118, 0.07) !important; }
 
         /* Trade Log frozen columns (Lee, 2026-12-06): color bar + Date + Pair stay pinned at the left while the log scrolls sideways */
-        .log-table thead th:nth-child(1), .log-table tbody td:nth-child(1) { width: 103px; min-width: 103px; max-width: 103px; box-sizing: border-box; }
+        .log-table thead th:nth-child(1), .log-table tbody td:nth-child(1) { width: 92px; min-width: 92px; max-width: 92px; box-sizing: border-box; }
+        .log-table thead th:nth-child(2), .log-table tbody td:nth-child(2) { width: 84px; min-width: 84px; max-width: 84px; box-sizing: border-box; }
         .log-table tbody td:nth-child(1), .log-table tbody td:nth-child(2) { position: sticky; background-color: #ffffff; z-index: 5; }
         .log-table tbody td:nth-child(1) { left: 0; }
-        .log-table tbody td:nth-child(2) { left: 103px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
+        .log-table tbody td:nth-child(2) { left: 92px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
         .log-table thead th:nth-child(1), .log-table thead th:nth-child(2) { position: sticky; background-color: #f1f5f9; z-index: 20; }
         .log-table thead th:nth-child(1) { left: 0; }
-        .log-table thead th:nth-child(2) { left: 103px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
+        .log-table thead th:nth-child(2) { left: 92px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
         body.dark-mode .log-table tbody td:nth-child(1), body.dark-mode .log-table tbody td:nth-child(2) { background-color: #0b0b0b; }
         body.dark-mode .log-table thead th:nth-child(1), body.dark-mode .log-table thead th:nth-child(2) { background-color: #141414; }
         .log-table .row-profit:hover td:nth-child(1), .log-table .row-profit:hover td:nth-child(2) { background-color: #f2f7f3; }
@@ -343,7 +344,7 @@
                         <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
                             <tr>
                                                                 <th class="p-2 border-r border-slate-200 text-center">Date</th>
-                                <th class="p-2 border-r border-slate-200 section-divider text-center">Pair / Ticker</th>
+                                <th class="p-2 border-r border-slate-200 section-divider text-center">Ticker</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Dir</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Lev</th>
                                 <th class="p-2 border-r border-slate-200 section-divider text-center">Ent Price</th>
@@ -1528,7 +1529,7 @@
 
                 tr.innerHTML = `
                     <td class="p-1 border-r border-slate-200 text-center"><span class="tbl-text">${t.date || ''}</span></td>
-                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold uppercase">${t.pair || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold uppercase">${(t.pair || '').replace('/USDC', '')}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold ${t.dir === 'Long' ? 'text-emerald-600' : 'text-pink-600'}">${t.dir || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text">${t.lev || ''}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${t.ent[0] || ''}</span></td>
