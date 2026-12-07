@@ -225,31 +225,43 @@
             <div id="kpi-shell" class="flex-shrink-0">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5 items-stretch">
                     
-                    <!-- Total Net PnL Card -->
-                    <div id="kpi-net-pnl-card" class="lg:col-span-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]">
-                        <div id="kpi-net-pnl-title" class="text-xs text-emerald-100 font-bold uppercase tracking-wider">ALL-TIME NET PnL</div>
-                        <div id="kpi-net-pnl" class="text-2xl font-black tracking-tight my-0.5">$0.00</div>
-                        <div class="mt-1.5 space-y-1.5 text-xs border-t border-white/20 pt-1.5">
+                    <!-- Integrated Account Card (Betterment-style, Lee 2026-12-06): asset + PnL + curve in one card; header follows the scrub -->
+                    <div id="acct-card" class="lg:col-span-8 fintech-card p-4 flex flex-col">
+                        <div class="flex items-start justify-between gap-3 flex-wrap">
                             <div>
-                                <div class="flex justify-between items-center"><span class="text-emerald-100 font-medium">Overall Return</span><span id="kpi-pnl-pct" class="font-bold">+0.00%</span></div>
-                                <div id="kpi-pnl-basis" class="text-[10px] text-emerald-100/80 text-right"></div>
+                                <div id="acct-date" class="text-sm text-slate-500 font-medium">Balance</div>
+                                <div id="kpi-total-asset" class="text-4xl font-black tracking-tight my-0.5">$0.00</div>
+                                <div class="text-base font-bold"><span id="kpi-net-pnl" class="val-pos">+$0.00</span> <span id="kpi-pnl-pct" class="val-pos">(+0.00%)</span></div>
+                                <div id="acct-net-deposits" class="text-xs text-slate-500 mt-0.5">$0.00 net deposits</div>
+                                <div id="kpi-pnl-basis" class="text-[10px] text-slate-400 mt-0.5"></div>
                             </div>
-                            <div>
-                                <div class="flex justify-between items-center"><span class="text-emerald-100 font-medium">Daily Avg Return</span><span id="kpi-daily-pct" class="font-bold">+0.00%</span></div>
-                                <div id="kpi-daily-basis" class="text-[10px] text-emerald-100/80 text-right"></div>
+                            <div id="acct-stats" class="text-xs pt-1">
+                                <div class="flex justify-between items-center gap-6"><span class="text-slate-500 font-medium">Daily Avg Return</span><span id="kpi-daily-pct" class="font-bold">+0.00%</span></div>
+                                <div id="kpi-daily-basis" class="text-[10px] text-slate-400 text-right mt-0.5"></div>
                             </div>
                         </div>
+
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2 mt-3 gap-2 flex-wrap">
+                            <div class="grid grid-cols-2 w-52 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold">
+                                <button id="curve-mode-pnl" onclick="setCurveMode('pnl')" class="px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-2xs">Pure PnL</button>
+                                <button id="curve-mode-asset" onclick="setCurveMode('asset')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900">Total Asset</button>
+                            </div>
+                            <div class="grid grid-cols-4 w-36 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold gap-0.5">
+                                <button id="tf-d" onclick="setCurveTimeframe('D')" class="px-2 py-1 rounded hover:bg-white text-slate-600">D</button>
+                                <button id="tf-w" onclick="setCurveTimeframe('W')" class="px-2 py-1 rounded hover:bg-white text-slate-600">W</button>
+                                <button id="tf-m" onclick="setCurveTimeframe('M')" class="px-2 py-1 rounded hover:bg-white text-slate-600">M</button>
+                                <button id="tf-all" onclick="setCurveTimeframe('ALL')" class="px-2 py-1 rounded bg-white text-emerald-700 shadow-2xs">ALL</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 mb-1">
+                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-emerald-600"></span>총자산 (P&amp;L 포함)</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[2px] rounded bg-slate-400"></span>입금 누적 (내 현금)</span>
                     </div>
 
-                    <!-- Total Asset Card -->
-                    <div id="kpi-total-asset-card" class="lg:col-span-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]">
-                        <div id="kpi-asset-title" class="text-xs text-emerald-100 font-bold uppercase tracking-wider">CURRENT TOTAL ASSET</div>
-                        <div id="kpi-total-asset" class="text-2xl font-black tracking-tight my-0.5">$0.00</div>
-                        <div class="mt-1.5 space-y-1 text-xs border-t border-white/20 pt-1.5">
-                            <div class="flex justify-between items-center"><span class="text-emerald-100 font-medium">Initial Capital</span><span id="kpi-bd-initial" class="font-bold">$0.00</span></div>
-                            <div class="flex justify-between items-center"><span class="text-emerald-100 font-medium">Total Deposit</span><span id="kpi-bd-deposit" class="font-bold">$0.00</span></div>
-                            <div id="kpi-bd-withdrawal-row" class="hidden flex justify-between items-center"><span class="text-emerald-100 font-medium">Withdrawal</span><span id="kpi-bd-withdrawal" class="font-bold">-$0.00</span></div>
-                            <div class="flex justify-between items-center"><span class="text-emerald-100 font-medium">Net PnL</span><span id="kpi-bd-pnl" class="font-bold">+$0.00</span></div>
+                        <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
+                        <canvas id="pnl-canvas" class="w-full h-full"></canvas>
+                        <div id="curve-tip" class="absolute z-10 hidden pointer-events-none bg-slate-900 text-white text-[11px] font-bold px-2 py-1 rounded-lg shadow-lg whitespace-nowrap"></div>
                         </div>
                     </div>
 
@@ -282,42 +294,8 @@
             <!-- Middle Split Panel: Advanced Equity Curve & Daily Calendar -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-shrink-0">
                 
-                <!-- Advanced Equity Curve Card -->
-                <div class="lg:col-span-6 fintech-card p-4 flex flex-col justify-between h-full">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2 gap-2 flex-wrap">
-                        <div class="flex items-center gap-2">
-                            <h3 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">EQUITY CURVE ANALYTICS</h3>
-                            
-                            <!-- Pure PnL vs Total Asset Toggle -->
-                            <div class="grid grid-cols-2 w-52 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold">
-                                <button id="curve-mode-pnl" onclick="setCurveMode('pnl')" class="px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-2xs">Pure PnL</button>
-                                <button id="curve-mode-asset" onclick="setCurveMode('asset')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900">Total Asset</button>
-                            </div>
-                        </div>
-
-                        <!-- Timeframe Filter Buttons (D, W, M, ALL) -->
-                        <div class="grid grid-cols-4 w-36 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold gap-0.5">
-                            <button id="tf-d" onclick="setCurveTimeframe('D')" class="px-2 py-1 rounded hover:bg-white text-slate-600">D</button>
-                            <button id="tf-w" onclick="setCurveTimeframe('W')" class="px-2 py-1 rounded hover:bg-white text-slate-600">W</button>
-                            <button id="tf-m" onclick="setCurveTimeframe('M')" class="px-2 py-1 rounded hover:bg-white text-slate-600">M</button>
-                            <button id="tf-all" onclick="setCurveTimeframe('ALL')" class="px-2 py-1 rounded bg-white text-emerald-700 shadow-2xs">ALL</button>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 mb-1">
-                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[3px] rounded bg-emerald-600"></span>총자산 (P&amp;L 포함)</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-4 h-[2px] rounded bg-slate-400"></span>입금 누적 (내 현금)</span>
-                    </div>
-
-                    <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
-                        <canvas id="pnl-canvas" class="w-full h-full"></canvas>
-                        <div id="curve-tip" class="absolute z-10 hidden pointer-events-none bg-slate-900 text-white text-[11px] font-bold px-2 py-1 rounded-lg shadow-lg whitespace-nowrap"></div>
-                    </div>
-                </div>
-
-
                 <!-- Daily Return Calendar Card -->
-                <div class="lg:col-span-6 fintech-card p-4 flex flex-col h-full">
+                <div class="lg:col-span-12 fintech-card p-4 flex flex-col h-full">
                     <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                         <div class="flex items-center gap-2">
                             <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
@@ -952,7 +930,7 @@
 
             document.getElementById('kpi-initial-input').value = globalInitialCapital;
             document.getElementById('kpi-net-pnl').innerText = (totalNetPnL >= 0 ? '+$' : '-$') + Math.abs(totalNetPnL).toFixed(2);
-            document.getElementById('kpi-pnl-pct').innerText = (totalPnlPct >= 0 ? '+' : '') + totalPnlPct.toFixed(2) + '%';
+            document.getElementById('kpi-pnl-pct').innerText = '(' + (totalPnlPct >= 0 ? '+' : '') + totalPnlPct.toFixed(2) + '%)';
             const tradeDates = allTrades.map(t => normalizeDateStr(t.date)).filter(Boolean).sort();
             let spanDays = 1;
             if (tradeDates.length > 0) {
@@ -966,18 +944,15 @@
             document.getElementById('kpi-pnl-basis').innerText = `Net PnL ${(totalNetPnL >= 0 ? '+' : '-') + fmtUsd2(Math.abs(totalNetPnL))} ÷ Total In ${fmtUsd2(totalIn)}`;
             document.getElementById('kpi-daily-basis').innerText = `Overall Return ÷ ${spanDays} days`;
 
-            document.getElementById('kpi-net-pnl-card').className = totalNetPnL < 0 
-                ? "lg:col-span-4 bg-gradient-to-br from-pink-600 to-rose-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]"
-                : "lg:col-span-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[95px]";
+            const pnlEl = document.getElementById('kpi-net-pnl');
+            pnlEl.classList.toggle('val-pos', totalNetPnL >= 0); pnlEl.classList.toggle('val-neg', totalNetPnL < 0);
+            const pctEl = document.getElementById('kpi-pnl-pct');
+            pctEl.classList.toggle('val-pos', totalNetPnL >= 0); pctEl.classList.toggle('val-neg', totalNetPnL < 0);
 
             document.getElementById('kpi-total-asset').innerText = '$' + currentTotalAsset.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const fmtUsd = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('kpi-bd-initial').innerText = fmtUsd(globalInitialCapital);
-            document.getElementById('kpi-bd-deposit').innerText = fmtUsd(totalDeposits);
-            document.getElementById('kpi-bd-withdrawal-row').classList.toggle('hidden', totalWithdrawals <= 0);
-            document.getElementById('kpi-bd-withdrawal').innerText = '-' + fmtUsd(totalWithdrawals);
-            document.getElementById('kpi-bd-pnl').innerText = (totalNetPnL >= 0 ? '+' : '-') + fmtUsd(Math.abs(totalNetPnL));
-            const bdPnlEl = document.getElementById('kpi-bd-pnl'); bdPnlEl.classList.toggle('val-pos', totalNetPnL >= 0); bdPnlEl.classList.toggle('val-neg', totalNetPnL < 0);
+            document.getElementById('acct-net-deposits').innerText = fmtUsd(totalIn) + ' net deposits';
+            window._acctFinal = { asset: currentTotalAsset, cash: totalIn, pnl: totalNetPnL };
             document.getElementById('kpi-winrate').innerText = winRate.toFixed(1) + '%';
             document.getElementById('kpi-pf').innerText = profitFactor.toFixed(2);
             (document.getElementById('kpi-avg-checklist') || {}).innerText = avgChecklist + '%';
@@ -1392,6 +1367,39 @@
 
         }
 
+        const _fmtUsdAcct = (v) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const _fmtScrubDate = (dStr) => {
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const parts = dStr.split('-').map(Number);
+            return months[parts[1] - 1] + ' ' + parts[2] + ', ' + parts[0];
+        };
+        function _setAcctHeader(dateLabel, asset, cash) {
+            const pnl = asset - cash;
+            const pct = cash > 0 ? (pnl / cash) * 100 : 0;
+            document.getElementById('acct-date').innerText = dateLabel;
+            document.getElementById('kpi-total-asset').innerText = _fmtUsdAcct(asset);
+            const pnlEl = document.getElementById('kpi-net-pnl');
+            pnlEl.innerText = (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2);
+            pnlEl.classList.toggle('val-pos', pnl >= 0); pnlEl.classList.toggle('val-neg', pnl < 0);
+            const pctEl = document.getElementById('kpi-pnl-pct');
+            pctEl.innerText = '(' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%)';
+            pctEl.classList.toggle('val-pos', pnl >= 0); pctEl.classList.toggle('val-neg', pnl < 0);
+            document.getElementById('acct-net-deposits').innerText = _fmtUsdAcct(cash) + ' net deposits';
+        }
+        function updateScrubHeader(p) {
+            const pnl = curveMode === 'pnl' ? p.val : (p.val - p.cash);
+            _setAcctHeader(_fmtScrubDate(p.date), p.cash + pnl, p.cash);
+            document.getElementById('acct-stats').style.visibility = 'hidden';
+            document.getElementById('kpi-pnl-basis').style.visibility = 'hidden';
+        }
+        function restoreAccountHeader() {
+            const f = window._acctFinal;
+            if (!f) return;
+            _setAcctHeader('Balance', f.asset, f.cash);
+            document.getElementById('acct-stats').style.visibility = '';
+            document.getElementById('kpi-pnl-basis').style.visibility = '';
+        }
+
         let curveScrubIdx = null;
 
         function drawCurveScrub() {
@@ -1399,7 +1407,7 @@
             const tip = document.getElementById('curve-tip');
             const g = window._curveGeom;
             if (!canvas || !g) { if (tip) tip.classList.add('hidden'); return; }
-            if (curveScrubIdx === null || curveScrubIdx < 0 || curveScrubIdx >= g.points.length) { if (tip) tip.classList.add('hidden'); return; }
+            if (curveScrubIdx === null || curveScrubIdx < 0 || curveScrubIdx >= g.points.length) { if (tip) tip.classList.add('hidden'); restoreAccountHeader(); return; }
             const ctx = canvas.getContext('2d');
             const p = g.points[curveScrubIdx];
             const x = g.totalPoints === 1 ? g.paddingLeft + g.chartWidth / 2 : g.paddingLeft + curveScrubIdx * g.stepX;
@@ -1416,41 +1424,8 @@
                 ctx.fillStyle = '#94a3b8'; ctx.fill();
                 ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
             }
-            if (tip) {
-                const base = window._curveBase || globalInitialCapital;
-                const pct = base > 0 ? (curveMode === 'pnl' ? (p.val / base) * 100 : ((p.val - base) / base) * 100) : 0;
-                const valStr = (p.val < 0 ? '-$' : '$') + Math.abs(p.val).toFixed(2);
-                if (curveMode === 'asset' && typeof p.cash === 'number') {
-                    const gap = p.val - p.cash;
-                    const gapStr = (gap < 0 ? '-$' : '+$') + Math.abs(gap).toFixed(2);
-                    tip.style.whiteSpace = 'normal';
-                    tip.style.textAlign = 'left';
-                    tip.style.lineHeight = '1.45';
-                    tip.style.fontSize = '10px';
-                    tip.style.background = 'transparent';
-                    tip.style.boxShadow = 'none';
-                    tip.style.padding = '0';
-                    const assetColor = p.val >= p.cash ? '#059669' : '#e11d48';
-                    const gapColor = gap >= 0 ? '#059669' : '#e11d48';
-                    tip.innerHTML = `<span style="color:${assetColor}">${valStr}</span><br><span style="color:#64748b">$${p.cash.toFixed(2)}</span><br><span style="color:${gapColor}">${gapStr}</span>`;
-                } else {
-                    tip.style.whiteSpace = 'nowrap';
-                    tip.style.fontSize = '';
-                    tip.style.background = '';
-                    tip.style.boxShadow = '';
-                    tip.style.padding = '';
-                    tip.textContent = `${p.date}  ·  ${valStr} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
-                }
-                tip.classList.remove('hidden');
-                const parent = canvas.parentElement;
-                const px = x * (parent.clientWidth / canvas.width);
-                tip.style.top = '2px';
-                tip.style.left = px + 'px';
-                tip.style.transform = 'translateX(-50%)';
-                const half = tip.offsetWidth / 2;
-                if (px - half < 0) tip.style.transform = 'translateX(0)';
-                else if (px + half > parent.clientWidth) tip.style.transform = 'translateX(-100%)';
-            }
+            if (tip) tip.classList.add('hidden');
+            updateScrubHeader(p);
         }
 
         function curveScrubTo(clientX) {
