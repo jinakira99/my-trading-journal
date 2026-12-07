@@ -81,6 +81,13 @@
         .cal-day-loss { background-color: #ffffff; color: #e11d48; border: 1px solid #fda4af; }
         .cal-day-empty { background-color: #f8fafc; color: #64748b; border: 1px solid #f1f5f9; }
 
+        /* ===== Desktop (web) layout — Lee 2026-12-07: contained width, taller chart/calendar; mobile untouched ===== */
+        @media (min-width: 1024px) {
+            .cal-day-box { min-height: 92px; }
+            .log-table { font-size: 13px; }
+            .log-table thead th { font-size: 11px; }
+        }
+
         @media (max-width: 1023px) { #sidebar-left, #sidebar-right { width: 100% !important; } }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
@@ -202,7 +209,7 @@
     <script>try { if (localStorage.getItem('tj-theme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) {}</script>
 
     <!-- Top Ticker Bar -->
-    <div class="px-4 lg:px-6 py-3 flex items-center justify-between flex-shrink-0 gap-3">
+    <div class="px-4 lg:px-6 py-3 flex items-center justify-between flex-shrink-0 gap-3 w-full max-w-[1280px] mx-auto">
         <h1 class="text-lg font-black text-slate-900 tracking-tight whitespace-nowrap">Investment Dashboard</h1>
         <div class="flex items-center gap-1.5 flex-shrink-0">
             <span id="cloud-status-badge" class="text-[11px] font-semibold px-2 py-1 rounded-lg border whitespace-nowrap">Synced</span>
@@ -220,7 +227,7 @@
 
         
 
-        <main class="flex-1 flex flex-col p-4 lg:p-6 gap-4 min-w-[300px]">
+        <main class="flex-1 flex flex-col p-4 lg:p-6 gap-4 min-w-[300px] w-full max-w-[1280px] mx-auto">
             <!-- Bento-Box Style Top ALL-TIME KPI Bar -->
             <div id="kpi-shell" class="flex-shrink-0">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5 items-stretch">
@@ -261,7 +268,7 @@
                         <span class="flex items-center gap-1"><span class="inline-block w-4 h-[2px] rounded bg-slate-400"></span>입금 누적 (내 현금)</span>
                     </div>
 
-                        <div class="flex-1 min-h-[170px] relative w-full flex items-center justify-center">
+                        <div class="flex-1 min-h-[170px] lg:min-h-[300px] relative w-full flex items-center justify-center">
                         <canvas id="pnl-canvas" class="w-full h-full"></canvas>
                         <div id="curve-tip" class="absolute z-10 hidden pointer-events-none bg-slate-900 text-white text-[11px] font-bold px-2 py-1 rounded-lg shadow-lg whitespace-nowrap"></div>
                         </div>
@@ -1295,7 +1302,7 @@
             const paddingLeft = 36;
             const paddingBottom = 20;
             const paddingTop = 8;
-            const chartWidth = canvas.width - paddingLeft - 6;
+            const chartWidth = canvas.width - paddingLeft - 16;
             const chartHeight = canvas.height - paddingTop - paddingBottom;
 
             const isDark = document.body.classList.contains('dark-mode');
@@ -1304,7 +1311,7 @@
             const gridRows = 4;
             for (let i = 0; i <= gridRows; i++) {
                 const y = paddingTop + (chartHeight / gridRows) * i;
-                ctx.beginPath(); ctx.moveTo(paddingLeft, y); ctx.lineTo(canvas.width - 6, y); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(paddingLeft, y); ctx.lineTo(canvas.width - 16, y); ctx.stroke();
 
                 const gridVal = max - (range / gridRows) * i;
 
@@ -1317,7 +1324,7 @@
             if (curveMode === 'pnl' && zeroVal >= min && zeroVal <= max) {
                 const zeroY = paddingTop + chartHeight - ((zeroVal - min) / range) * chartHeight;
                 ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
-                ctx.beginPath(); ctx.moveTo(paddingLeft, zeroY); ctx.lineTo(canvas.width - 6, zeroY); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(paddingLeft, zeroY); ctx.lineTo(canvas.width - 16, zeroY); ctx.stroke();
             }
 
             const totalPoints = plotPoints.length;
