@@ -30,6 +30,24 @@
         .row-loss { background-color: transparent !important; border-left: 7px solid #f43f5e !important; cursor: pointer; }
         .row-loss:hover { background-color: rgba(207, 112, 118, 0.07) !important; }
 
+        /* Trade Log frozen columns (Lee, 2026-12-06): color bar + Date + Pair stay pinned at the left while the log scrolls sideways */
+        .log-table thead th:nth-child(1), .log-table tbody td:nth-child(1) { width: 103px; min-width: 103px; max-width: 103px; box-sizing: border-box; }
+        .log-table tbody td:nth-child(1), .log-table tbody td:nth-child(2) { position: sticky; background-color: #ffffff; z-index: 5; }
+        .log-table tbody td:nth-child(1) { left: 0; }
+        .log-table tbody td:nth-child(2) { left: 103px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
+        .log-table thead th:nth-child(1), .log-table thead th:nth-child(2) { position: sticky; background-color: #f1f5f9; z-index: 20; }
+        .log-table thead th:nth-child(1) { left: 0; }
+        .log-table thead th:nth-child(2) { left: 103px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
+        body.dark-mode .log-table tbody td:nth-child(1), body.dark-mode .log-table tbody td:nth-child(2) { background-color: #0b0b0b; }
+        body.dark-mode .log-table thead th:nth-child(1), body.dark-mode .log-table thead th:nth-child(2) { background-color: #141414; }
+        .log-table .row-profit:hover td:nth-child(1), .log-table .row-profit:hover td:nth-child(2) { background-color: #f2f7f3; }
+        .log-table .row-loss:hover td:nth-child(1), .log-table .row-loss:hover td:nth-child(2) { background-color: #faf1f2; }
+        body.dark-mode .log-table .row-profit:hover td:nth-child(1), body.dark-mode .log-table .row-profit:hover td:nth-child(2) { background-color: #131a15; }
+        body.dark-mode .log-table .row-loss:hover td:nth-child(1), body.dark-mode .log-table .row-loss:hover td:nth-child(2) { background-color: #1a1214; }
+        /* the color bar also lives on the frozen date cell so it stays pinned with the row */
+        .log-table .row-profit td:nth-child(1) { border-left: 7px solid #059669; }
+        .log-table .row-loss td:nth-child(1) { border-left: 7px solid #f43f5e; }
+
         .section-divider { border-left: 1px solid #cbd5e1 !important; }
         
         .resizer-left, .resizer-right { width: 5px; cursor: col-resize; background-color: transparent; transition: background-color 0.2s; z-index: 20; flex-shrink: 0; }
@@ -321,7 +339,7 @@
                 </div>
                 
                 <div class="border border-slate-200 rounded-xl top-scrollbar-wrapper">
-                    <table class="w-full text-left whitespace-nowrap border-collapse">
+                    <table class="log-table w-full text-left whitespace-nowrap border-collapse">
                         <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
                             <tr>
                                                                 <th class="p-2 border-r border-slate-200 text-center">Date</th>
