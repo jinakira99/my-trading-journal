@@ -31,6 +31,12 @@
         .row-loss:hover { background-color: rgba(207, 112, 118, 0.07) !important; }
 
         /* Trade Log frozen columns (Lee, 2026-12-06): color bar + Date + Pair stay pinned at the left while the log scrolls sideways */
+        .log-table { border-collapse: separate; border-spacing: 0; }
+        .log-table .section-divider { border-left: none !important; }
+        .log-table tbody td { border-bottom: 1px solid #e2e8f0; }
+        body.dark-mode .log-table tbody td { border-bottom-color: #262626; }
+        .log-table thead th { border-bottom: 1px solid #e2e8f0; }
+        body.dark-mode .log-table thead th { border-bottom-color: #3d3d3d; }
         .log-table thead th:nth-child(1), .log-table tbody td:nth-child(1) { width: 92px; min-width: 92px; max-width: 92px; box-sizing: border-box; }
         .log-table thead th:nth-child(2), .log-table tbody td:nth-child(2) { width: 84px; min-width: 84px; max-width: 84px; box-sizing: border-box; }
         .log-table tbody td:nth-child(1), .log-table tbody td:nth-child(2) { position: sticky; background-color: #ffffff; z-index: 5; }
@@ -340,7 +346,7 @@
                 </div>
                 
                 <div class="border border-slate-200 rounded-xl top-scrollbar-wrapper">
-                    <table class="log-table w-full text-left whitespace-nowrap border-collapse">
+                    <table class="log-table w-full text-left whitespace-nowrap">
                         <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
                             <tr>
                                                                 <th class="p-2 border-r border-slate-200 text-center">Date</th>
