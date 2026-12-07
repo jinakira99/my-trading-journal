@@ -246,10 +246,12 @@
                                 <button id="curve-mode-pnl" onclick="setCurveMode('pnl')" class="px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-2xs">Pure PnL</button>
                                 <button id="curve-mode-asset" onclick="setCurveMode('asset')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900">Total Asset</button>
                             </div>
-                            <div class="grid grid-cols-4 w-36 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold gap-0.5">
+                            <div class="grid grid-cols-6 w-60 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold gap-0.5">
                                 <button id="tf-d" onclick="setCurveTimeframe('D')" class="px-2 py-1 rounded hover:bg-white text-slate-600">D</button>
                                 <button id="tf-w" onclick="setCurveTimeframe('W')" class="px-2 py-1 rounded hover:bg-white text-slate-600">W</button>
                                 <button id="tf-m" onclick="setCurveTimeframe('M')" class="px-2 py-1 rounded hover:bg-white text-slate-600">M</button>
+                                <button id="tf-ytd" onclick="setCurveTimeframe('YTD')" class="px-2 py-1 rounded hover:bg-white text-slate-600">YTD</button>
+                                <button id="tf-1y" onclick="setCurveTimeframe('1Y')" class="px-2 py-1 rounded hover:bg-white text-slate-600">1Y</button>
                                 <button id="tf-all" onclick="setCurveTimeframe('ALL')" class="px-2 py-1 rounded bg-white text-emerald-700 shadow-2xs">ALL</button>
                             </div>
                         </div>
@@ -1151,7 +1153,7 @@
         function setCurveTimeframe(tf) {
             curveTimeframe = tf;
             curveScrubIdx = null;
-            ['d', 'w', 'm', 'all'].forEach(t => {
+            ['d', 'w', 'm', 'ytd', '1y', 'all'].forEach(t => {
                 const btn = document.getElementById(`tf-${t}`);
                 if (btn) btn.className = t.toUpperCase() === tf ? "px-2 py-1 rounded bg-white text-emerald-700 shadow-2xs font-bold" : "px-2 py-1 rounded hover:bg-white text-slate-600 font-bold";
             });
@@ -1209,6 +1211,21 @@
                     const d = new Date(now);
                     d.setDate(now.getDate() - i);
                     filteredDates.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+                }
+            } else if (curveTimeframe === 'YTD' || curveTimeframe === '1Y') {
+                const start = curveTimeframe === 'YTD'
+                    ? new Date(now.getFullYear(), 0, 1)
+                    : (() => { const d = new Date(now); d.setDate(d.getDate() - 364); return d; })();
+                for (let d = new Date(start); d <= now; d.setDate(d.getDate() + 1)) {
+                    filteredDates.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+                }
+                if (allDatesSorted.length > 0) {
+                    const fp = allDatesSorted[0].split('-').map(Number);
+                    const floor = new Date(fp[0], fp[1] - 1, fp[2]);
+                    floor.setDate(floor.getDate() - 1);
+                    const floorStr = `${floor.getFullYear()}-${String(floor.getMonth() + 1).padStart(2, '0')}-${String(floor.getDate()).padStart(2, '0')}`;
+                    filteredDates = filteredDates.filter(dStr => dStr >= floorStr);
+                    if (filteredDates.length === 0) filteredDates = [todayStr];
                 }
             } else {
                 if (allDatesSorted.length > 0) {
