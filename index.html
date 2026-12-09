@@ -1007,6 +1007,29 @@
             return list;
         }
 
+        // Browser Back support: popups are history layers - Back closes the topmost popup instead of leaving the site.
+        var jHistStack = [];
+        var jLayerModal = { trade: 'trade-popup-modal', lightbox: 'image-lightbox-modal', notes: 'notes-viewer-modal', event: 'event-popup-modal' };
+        try { history.replaceState({ j: [] }, ''); } catch (e) {}
+        function jPushLayer(name) {
+            if (jHistStack[jHistStack.length - 1] === name) return;
+            jHistStack.push(name);
+            try { history.pushState({ j: jHistStack.slice() }, ''); } catch (e) {}
+        }
+        function jHideLayer(name) {
+            var el = document.getElementById(jLayerModal[name]);
+            if (el) el.classList.add('hidden');
+            if (name === 'notes') renderTradePopup();
+        }
+        function jCloseLayerUI(name) {
+            if (jHistStack.indexOf(name) >= 0) { history.back(); }
+            else { jHideLayer(name); }
+        }
+        window.addEventListener('popstate', function (e) {
+            var target = (e.state && e.state.j) ? e.state.j.length : 0;
+            while (jHistStack.length > target) { jHideLayer(jHistStack.pop()); }
+        });
+
         function openEventPopup(dateStr) {
             const events = econEventsFor(dateStr);
             document.getElementById('event-popup-title').innerText = '⭐ ' + dateStr + ' 경제지표';
@@ -1016,10 +1039,10 @@
                     <div class="text-xs font-bold text-amber-700 mt-0.5">${e.time}</div>
                     <div class="text-sm text-slate-600 leading-relaxed mt-1">${e.desc}</div>
                 </div>`).join('') || '<div class="text-sm text-slate-500">등록된 지표가 없어요.</div>';
-            document.getElementById('event-popup-modal').classList.remove('hidden');
+            document.getElementById('event-popup-modal').classList.remove('hidden'); jPushLayer('event');
         }
 
-        function closeEventPopup() { document.getElementById('event-popup-modal').classList.add('hidden'); }
+        function closeEventPopup() { jCloseLayerUI('event'); }
 
         function renderDailyReturnCalendar() {
             const container = document.getElementById('calendar-grid');
@@ -1736,7 +1759,7 @@
                 document.getElementById('lightbox-img').src = chartObj.img;
                 document.getElementById('lightbox-title-label').innerText = `${chartObj.title || 'Chart'} Comment`;
                 document.getElementById('lightbox-caption-input').value = chartObj.caption || '';
-                document.getElementById('image-lightbox-modal').classList.remove('hidden');
+                document.getElementById('image-lightbox-modal').classList.remove('hidden'); jPushLayer('lightbox');
             }
         }
 
@@ -1747,17 +1770,17 @@
             }
         }
 
-        function closeImageLightbox() { document.getElementById('image-lightbox-modal').classList.add('hidden'); }
+        function closeImageLightbox() { jCloseLayerUI('lightbox'); }
 
         function openNotesViewer() {
             const curTrade = monthsData[activeMonthIndex].trades[selectedTradeIndex];
             document.getElementById('notes-viewer-input').value = curTrade ? (curTrade.notes || '') : '';
-            document.getElementById('notes-viewer-modal').classList.remove('hidden');
+            document.getElementById('notes-viewer-modal').classList.remove('hidden'); jPushLayer('notes');
         }
-        function closeNotesViewer() { document.getElementById('notes-viewer-modal').classList.add('hidden'); renderTradePopup(); }
+        function closeNotesViewer() { jCloseLayerUI('notes'); }
 
-        function openTradePopup() { renderTradePopup(); document.getElementById('trade-popup-modal').classList.remove('hidden'); }
-        function closeTradePopup() { document.getElementById('trade-popup-modal').classList.add('hidden'); }
+        function openTradePopup() { renderTradePopup(); document.getElementById('trade-popup-modal').classList.remove('hidden'); jPushLayer('trade'); }
+        function closeTradePopup() { jCloseLayerUI('trade'); }
         function renderTradePopup() {
             const trade = monthsData[activeMonthIndex].trades[selectedTradeIndex];
             if (!trade) return;
