@@ -320,8 +320,13 @@
                         <div id="btc-brief-judgment" class="btc-brief-body">불러오는 중…</div>
                     </div>
                     <div>
-                        <div class="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1">데이터 · BTC 데스크 (15분 갱신)</div>
-                        <div id="btc-brief-data" class="btc-brief-body">불러오는 중…</div>
+                        <div class="flex items-center justify-between mb-1">
+                            <div class="text-[11px] font-black text-slate-500 uppercase tracking-wider">데이터 · BTC 데스크 (15분 갱신)</div>
+                            <button onclick="toggleBtcData()" id="btc-data-toggle" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">데이터 보기</button>
+                        </div>
+                        <div id="btc-brief-data-wrap" style="display:none">
+                            <div id="btc-brief-data" class="btc-brief-body">불러오는 중…</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -822,6 +827,14 @@
             const hide = !p.classList.contains('hidden');
             p.classList.toggle('hidden', hide);
             if (b) b.innerText = hide ? '열기' : '닫기';
+        }
+        function toggleBtcData() {
+            const w = document.getElementById('btc-brief-data-wrap');
+            const b = document.getElementById('btc-data-toggle');
+            if (!w) return;
+            const show = w.style.display === 'none';
+            w.style.display = show ? '' : 'none';
+            if (b) b.innerText = show ? '닫기' : '데이터 보기';
         }
         async function loadBtcBrief() {
             if (!isFirebaseActive || !db) return;
