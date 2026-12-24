@@ -15,6 +15,10 @@
     <style>
         body { background-color: #f8fafc; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         .fintech-card { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04); }
+        .btc-brief-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.65; color: #334155; }
+        body.dark-mode .btc-brief-body { color: #cbd5e1; }
+        .btc-brief-judgment { background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; }
+        body.dark-mode .btc-brief-judgment { background-color: #052e22; border-color: #065f46; }
         .input-fintech { background-color: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; }
         .input-fintech:focus { border-color: #059669; outline: none; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
         .tbl-input { background-color: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; text-align: center; width: 100%; min-width: 65px; padding: 4px 6px; border-radius: 6px; }
@@ -297,6 +301,28 @@
                         </div>
                     </div>
 
+                </div>
+            </div>
+
+            <!-- BTC Briefing Panel -->
+            <div class="fintech-card p-4 flex-shrink-0">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="bitcoin" class="w-4 h-4 text-amber-500"></i>
+                        <h3 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">BTC 브리핑</h3>
+                        <span id="btc-brief-updated" class="text-[11px] text-slate-500 font-semibold"></span>
+                    </div>
+                    <button onclick="toggleBtcBrief()" id="btc-brief-toggle" class="px-2 py-0.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded cursor-pointer transition border border-slate-200">닫기</button>
+                </div>
+                <div id="btc-brief-panel" class="pt-3 flex flex-col gap-3">
+                    <div class="btc-brief-judgment p-3">
+                        <div class="text-[11px] font-black text-emerald-600 uppercase tracking-wider mb-1">메인 챗 판단</div>
+                        <div id="btc-brief-judgment" class="btc-brief-body">불러오는 중…</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1">데이터 · BTC 데스크 (15분 갱신)</div>
+                        <div id="btc-brief-data" class="btc-brief-body">불러오는 중…</div>
+                    </div>
                 </div>
             </div>
 
@@ -735,6 +761,8 @@
                     ]);
                     if (doc.exists) {
                         applyLoadedData(doc.data());
+                        tjSaveCache(doc.data());
+                        window._tjSig = tjSig(doc.data());
                         loadedOk = true;
                     }
                 } catch (e) {
@@ -757,6 +785,8 @@
             }
 
             isDataLoadedFromCloud = true; // [해제]: 데이터가 완전히 적재된 후에만 저장 잠금 해제
+            tjAttachLiveSync();
+            loadBtcBrief();
             
             // 로딩 화면을 스르륵 숨김
             const loadingScreen = document.getElementById('app-loading-screen');
@@ -770,6 +800,84 @@
                 badge.innerText = "Synced";
                 badge.className = "text-[11px] text-emerald-400 font-semibold px-2 py-1 bg-emerald-950/60 rounded-lg border border-emerald-800 whitespace-nowrap";
             }
+        }
+
+        // ===== BTC 브리핑 패널 + 캐시/실시간 동기화 (2026-12-24) =====
+        function briefRenderText(el, text) {
+            if (!el) return;
+            const esc = (text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            el.innerHTML = esc.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        }
+        function renderBtcBrief(obj) {
+            if (!obj) return;
+            briefRenderText(document.getElementById('btc-brief-judgment'), obj.judgment || '');
+            briefRenderText(document.getElementById('btc-brief-data'), obj.data || '');
+            const u = document.getElementById('btc-brief-updated');
+            if (u && obj.updated_at) u.innerText = obj.updated_at + ' 기준';
+        }
+        function toggleBtcBrief() {
+            const p = document.getElementById('btc-brief-panel');
+            const b = document.getElementById('btc-brief-toggle');
+            if (!p) return;
+            const hide = !p.classList.contains('hidden');
+            p.classList.toggle('hidden', hide);
+            if (b) b.innerText = hide ? '열기' : '닫기';
+        }
+        async function loadBtcBrief() {
+            if (!isFirebaseActive || !db) return;
+            try {
+                const doc = await db.collection("journals").doc("btc_brief").get();
+                if (doc.exists && doc.data().data) renderBtcBrief(JSON.parse(doc.data().data));
+            } catch (e) { console.warn('BTC brief load error', e); }
+            if (!window._btcBriefSnapOn) {
+                window._btcBriefSnapOn = true;
+                db.collection("journals").doc("btc_brief").onSnapshot(snap => {
+                    if (snap.exists && snap.data().data) { try { renderBtcBrief(JSON.parse(snap.data().data)); } catch (e) {} }
+                }, err => console.warn('BTC brief snapshot error', err));
+            }
+        }
+        // 캐시: 마지막으로 불러온 저널을 기기에 저장 — 다음 방문 때 0 화면 없이 즉시 표시하고, 저장은 클라우드 로드 성공 전까지 계속 잠가 둔다
+        function tjSaveCache(data) { try { localStorage.setItem('tj-cache-v1', JSON.stringify(data)); } catch (e) {} }
+        function tjLoadCache() { try { const s = localStorage.getItem('tj-cache-v1'); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+        function tjSig(data) { try { return (JSON.stringify((data && data.monthsData) || []).length) + '|' + (JSON.stringify((data && data.cashFlows) || []).length); } catch (e) { return ''; } }
+        let tjRenderedFromCache = false;
+        function tjRenderFromCache() {
+            const cached = tjLoadCache();
+            if (!cached || !cached.monthsData) return false;
+            applyLoadedData(cached);
+            window._tjSig = tjSig(cached);
+            renderAll();
+            tjRenderedFromCache = true;
+            const loadingScreen = document.getElementById('app-loading-screen');
+            if (loadingScreen) loadingScreen.remove();
+            const badge = document.getElementById('cloud-status-badge');
+            if (badge) badge.innerText = "Cached · 동기화 중";
+            return true;
+        }
+        async function tjSoftRefresh() {
+            if (!isFirebaseActive || !db) return;
+            try {
+                const doc = await db.collection("journals").doc("main_journal").get();
+                if (doc.exists) {
+                    const d = doc.data(); const sig = tjSig(d);
+                    if (sig && sig !== window._tjSig) { window._tjSig = sig; applyLoadedData(d); tjSaveCache(d); renderAll(); }
+                }
+            } catch (e) {}
+        }
+        function tjAttachLiveSync() {
+            if (window._tjSnapOn || !isFirebaseActive || !db) return;
+            window._tjSnapOn = true;
+            db.collection("journals").doc("main_journal").onSnapshot(snap => {
+                if (!snap.exists || snap.metadata.hasPendingWrites) return;
+                const d = snap.data(); const sig = tjSig(d);
+                if (sig && sig === window._tjSig) return;
+                window._tjSig = sig;
+                applyLoadedData(d); tjSaveCache(d);
+                const editing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+                if (!editing) renderAll();
+            }, err => console.warn('live sync error', err));
+            setInterval(() => { if (!document.hidden) tjSoftRefresh(); }, 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) tjSoftRefresh(); });
         }
 
         function forceSyncData() { loadCloudData(); }
@@ -2018,7 +2126,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            tjRenderFromCache(); // 캐시가 있으면 0 화면 없이 즉시 표시 (저장은 계속 잠금)
             loadCloudData(); // 페이지 로드 시 클라우드 데이터를 확실히 가져온 뒤 로딩 실드 해제
+            loadBtcBrief();
         });
     </script>
 
