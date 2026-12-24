@@ -821,6 +821,22 @@
             if (u && obj.updated_at) u.innerText = obj.updated_at + ' 기준';
             tjBriefCacheSave(obj);
         }
+        // ===== 자동 새로고침 (2026-12-24): 새 빌드가 올라오면 페이지가 스스로 최신으로 갈아탄다 — 배포 때마다 TJ_BUILD 값을 바꿀 것 =====
+        const TJ_BUILD = '20261224-0642';
+        async function tjCheckForNewBuild() {
+            try {
+                const ae = document.activeElement;
+                if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return; // 입력 중이면 이번 주기는 건너뜀
+                const res = await fetch(location.pathname + '?vcheck=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const html = await res.text();
+                const m = html.match(/const TJ_BUILD = '([^']+)'/);
+                if (!m || m[1] === TJ_BUILD) return;
+                if (sessionStorage.getItem('tj-autoreload-for') === m[1]) return; // 같은 빌드로는 세션당 한 번만 자동 교체 (CDN 혼선 시 무한 새로고침 방지)
+                sessionStorage.setItem('tj-autoreload-for', m[1]);
+                location.reload();
+            } catch (e) {}
+        }
         // 브리핑도 저널처럼 기기에 캐시한다 — 열자마자 마지막 브리핑을 즉시 표시하고, 클라우드가 닿으면 새것으로 교체
         function tjBriefCacheSave(obj) { try { localStorage.setItem('tj-brief-cache-v1', JSON.stringify(obj)); } catch (e) {} }
         function tjRenderBriefFromCache() {
@@ -2156,6 +2172,8 @@
             tjRenderFromCache(); // 캐시가 있으면 0 화면 없이 즉시 표시 (저장은 계속 잠금)
             tjRenderBriefFromCache(); // 브리핑도 캐시가 있으면 즉시 표시 (클라우드 도착 시 교체)
             loadBtcBrief(); // 브리핑 클라우드 fetch를 저널 로드와 병렬로 시작 (Firebase 미준비면 내부 가드로 무동작, 성공 경로는 loadCloudData 뒤에 다시 호출됨)
+            setInterval(tjCheckForNewBuild, 60000); // 1분마다 새 빌드 확인 → 있으면 자동 새로고침
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) tjCheckForNewBuild(); });
             loadCloudData(); // 페이지 로드 시 클라우드 데이터를 확실히 가져온 뒤 로딩 실드 해제
             loadBtcBrief();
         });
