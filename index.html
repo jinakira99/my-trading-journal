@@ -819,6 +819,20 @@
             briefRenderText(document.getElementById('btc-brief-data'), obj.data || '');
             const u = document.getElementById('btc-brief-updated');
             if (u && obj.updated_at) u.innerText = obj.updated_at + ' 기준';
+            tjBriefCacheSave(obj);
+        }
+        // 브리핑도 저널처럼 기기에 캐시한다 — 열자마자 마지막 브리핑을 즉시 표시하고, 클라우드가 닿으면 새것으로 교체
+        function tjBriefCacheSave(obj) { try { localStorage.setItem('tj-brief-cache-v1', JSON.stringify(obj)); } catch (e) {} }
+        function tjRenderBriefFromCache() {
+            try {
+                const s = localStorage.getItem('tj-brief-cache-v1');
+                if (!s) return;
+                const obj = JSON.parse(s);
+                briefRenderText(document.getElementById('btc-brief-judgment'), obj.judgment || '');
+                briefRenderText(document.getElementById('btc-brief-data'), obj.data || '');
+                const u = document.getElementById('btc-brief-updated');
+                if (u && obj.updated_at) u.innerText = obj.updated_at + ' 기준';
+            } catch (e) {}
         }
         function toggleBtcBrief() {
             const p = document.getElementById('btc-brief-panel');
@@ -2140,6 +2154,8 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             tjRenderFromCache(); // 캐시가 있으면 0 화면 없이 즉시 표시 (저장은 계속 잠금)
+            tjRenderBriefFromCache(); // 브리핑도 캐시가 있으면 즉시 표시 (클라우드 도착 시 교체)
+            loadBtcBrief(); // 브리핑 클라우드 fetch를 저널 로드와 병렬로 시작 (Firebase 미준비면 내부 가드로 무동작, 성공 경로는 loadCloudData 뒤에 다시 호출됨)
             loadCloudData(); // 페이지 로드 시 클라우드 데이터를 확실히 가져온 뒤 로딩 실드 해제
             loadBtcBrief();
         });
