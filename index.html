@@ -819,10 +819,24 @@
             briefRenderText(document.getElementById('btc-brief-data'), obj.data || '');
             const u = document.getElementById('btc-brief-updated');
             if (u && obj.updated_at) u.innerText = obj.updated_at + ' 기준';
+            window._tjBriefUpdated = obj.updated_at || '';
             tjBriefCacheSave(obj);
         }
+        // 브리핑 소프트 새로고침 (2026-12-25): onSnapshot 스트림이 모바일 백그라운드에서
+        // 조용히 죽으면 패널이 기기 캐시(아침 스냅샷)에 얼어붙는다 — 저널 본체와 같은
+        // 60초/화면 복귀 주기로 다시 읽어 updated_at이 바뀐 경우에만 교체한다.
+        async function tjBriefSoftRefresh() {
+            if (!isFirebaseActive || !db) return;
+            try {
+                const doc = await db.collection("journals").doc("btc_brief").get();
+                if (doc.exists && doc.data().data) {
+                    const obj = JSON.parse(doc.data().data);
+                    if (obj && obj.updated_at && obj.updated_at !== window._tjBriefUpdated) renderBtcBrief(obj);
+                }
+            } catch (e) {}
+        }
         // ===== 자동 새로고침 (2026-12-24): 새 빌드가 올라오면 페이지가 스스로 최신으로 갈아탄다 — 배포 때마다 TJ_BUILD 값을 바꿀 것 =====
-        const TJ_BUILD = '20261224-0642';
+        const TJ_BUILD = '20261225-2205';
         async function tjCheckForNewBuild() {
             try {
                 const ae = document.activeElement;
@@ -848,6 +862,7 @@
                 briefRenderText(document.getElementById('btc-brief-data'), obj.data || '');
                 const u = document.getElementById('btc-brief-updated');
                 if (u && obj.updated_at) u.innerText = obj.updated_at + ' 기준';
+                window._tjBriefUpdated = obj.updated_at || '';
             } catch (e) {}
         }
         function toggleBtcBrief() {
@@ -919,8 +934,8 @@
                 const editing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
                 if (!editing) renderAll();
             }, err => console.warn('live sync error', err));
-            setInterval(() => { if (!document.hidden) tjSoftRefresh(); }, 60000);
-            document.addEventListener('visibilitychange', () => { if (!document.hidden) tjSoftRefresh(); });
+            setInterval(() => { if (!document.hidden) { tjSoftRefresh(); tjBriefSoftRefresh(); } }, 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) { tjSoftRefresh(); tjBriefSoftRefresh(); } });
         }
 
         function forceSyncData() { loadCloudData(); }
