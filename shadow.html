@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow Journal — Decision Desk Paper Book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .fintech-card { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04); }
+        .tbl-text { display: block; text-align: center; padding: 4px 6px; }
+
+        .status-green { background-color: #d1fae5 !important; color: #065f46 !important; border: 1px solid #6ee7b7 !important; }
+        .status-pink { background-color: #ffe4e6 !important; color: #9f1239 !important; border: 1px solid #fda4af !important; }
+        .status-gray { background-color: #f1f5f9 !important; color: #475569 !important; border: 1px solid #cbd5e1 !important; }
+
+        .row-profit { background-color: transparent !important; cursor: pointer; }
+        .row-profit:hover { background-color: rgba(79, 157, 108, 0.07) !important; }
+        .row-loss { background-color: transparent !important; cursor: pointer; }
+        .row-loss:hover { background-color: rgba(207, 112, 118, 0.07) !important; }
+        .row-open { background-color: transparent !important; cursor: pointer; }
+        .row-open:hover { background-color: rgba(100, 116, 139, 0.08) !important; }
+
+        /* Trade Log frozen columns — same as index.html */
+        .log-table { border-collapse: separate; border-spacing: 0; }
+        .log-table .section-divider { border-left: none !important; }
+        .log-table tbody td { border-bottom: 1px solid #e2e8f0; }
+        body.dark-mode .log-table tbody td { border-bottom-color: #262626; }
+        .log-table thead th { border-bottom: 1px solid #e2e8f0; }
+        body.dark-mode .log-table thead th { border-bottom-color: #3d3d3d; }
+        .log-table thead th:nth-child(1), .log-table tbody td:nth-child(1) { width: 92px; min-width: 92px; max-width: 92px; box-sizing: border-box; }
+        .log-table thead th:nth-child(2), .log-table tbody td:nth-child(2) { width: 84px; min-width: 84px; max-width: 84px; box-sizing: border-box; }
+        .log-table tbody td:nth-child(1), .log-table tbody td:nth-child(2) { position: sticky; background-color: #ffffff; z-index: 5; }
+        .log-table tbody td:nth-child(1) { left: 0; }
+        .log-table tbody td:nth-child(2) { left: 92px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
+        .log-table thead th:nth-child(1), .log-table thead th:nth-child(2) { position: sticky; background-color: #f1f5f9; z-index: 20; }
+        .log-table thead th:nth-child(1) { left: 0; }
+        .log-table thead th:nth-child(2) { left: 92px; box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.35); }
+        body.dark-mode .log-table tbody td:nth-child(1), body.dark-mode .log-table tbody td:nth-child(2) { background-color: #0b0b0b; }
+        body.dark-mode .log-table thead th:nth-child(1), body.dark-mode .log-table thead th:nth-child(2) { background-color: #141414; }
+        .log-table .row-profit:hover td:nth-child(1), .log-table .row-profit:hover td:nth-child(2) { background-color: #f2f7f3; }
+        .log-table .row-loss:hover td:nth-child(1), .log-table .row-loss:hover td:nth-child(2) { background-color: #faf1f2; }
+        body.dark-mode .log-table .row-profit:hover td:nth-child(1), body.dark-mode .log-table .row-profit:hover td:nth-child(2) { background-color: #131a15; }
+        body.dark-mode .log-table .row-loss:hover td:nth-child(1), body.dark-mode .log-table .row-loss:hover td:nth-child(2) { background-color: #1a1214; }
+        .log-table .row-profit td:nth-child(1) { box-shadow: inset 7px 0 0 #059669; }
+        .log-table .row-loss td:nth-child(1) { box-shadow: inset 7px 0 0 #f43f5e; }
+        .log-table .row-open td:nth-child(1) { box-shadow: inset 7px 0 0 #94a3b8; }
+
+        .section-divider { border-left: 1px solid #cbd5e1 !important; }
+        .top-scrollbar-wrapper { overflow: auto; max-height: min(62vh, 640px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        @media (min-width: 1024px) {
+            .log-table { font-size: 13px; }
+            .log-table thead th { font-size: 11px; }
+        }
+
+        /* ===== Dark (black) theme — same toggle/localStorage key as index.html ===== */
+        body.dark-mode { background-color: #000000; color: #e2e8f0; color-scheme: dark; }
+        body.dark-mode .fintech-card { background-color: #0b0b0b; border-color: #262626; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.6); }
+        body.dark-mode .bg-white { background-color: #0b0b0b; }
+        body.dark-mode .bg-slate-50 { background-color: #050505; }
+        body.dark-mode .bg-slate-100 { background-color: #141414; }
+        body.dark-mode .bg-slate-200 { background-color: #1f1f1f; }
+        body.dark-mode .hover\:bg-slate-50:hover { background-color: #1a1a1a; }
+        body.dark-mode .hover\:bg-slate-100:hover { background-color: #1a1a1a; }
+        body.dark-mode .text-slate-900 { color: #f8fafc; }
+        body.dark-mode .text-slate-800 { color: #e2e8f0; }
+        body.dark-mode .text-slate-700 { color: #cbd5e1; }
+        body.dark-mode .text-slate-600 { color: #a8b3c2; }
+        body.dark-mode .text-slate-500 { color: #94a3b8; }
+        body.dark-mode .border-slate-100 { border-color: #3d3d3d; }
+        body.dark-mode .border-slate-200 { border-color: #3d3d3d; }
+        body.dark-mode .divide-slate-200 > * { border-color: #262626; }
+    </style>
+</head>
+<body>
+    <div class="max-w-[1440px] mx-auto p-3 sm:p-5 space-y-4">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">섀도우 저널 <span class="text-slate-400 font-bold text-sm">· 결정 데스크 페이퍼 책</span></h1>
+                <p class="text-xs text-slate-500 mt-0.5">실전 진입 중단 기간의 검증 기록입니다. 가정 에쿼티 $1,000에서 시작해 <b>$1,200</b>에 도달하면 실전이 재개됩니다. (읽기 전용 · 실전 저널과 별도 기록)</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="px-3 py-1.5 text-xs rounded-lg font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">← 실전 저널</a>
+                <button id="theme-toggle" onclick="toggleTheme()" class="px-3 py-1.5 text-xs rounded-lg font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">다크 모드</button>
+            </div>
+        </div>
+
+        <!-- Gate band -->
+        <div class="fintech-card p-4 sm:p-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">시작 에쿼티</div>
+                    <div id="gate-start" class="text-xl font-extrabold text-slate-900 mt-1">$1,000.00</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">현재 에쿼티 (페이퍼)</div>
+                    <div id="gate-equity" class="text-xl font-extrabold text-slate-900 mt-1">—</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">목표 (실전 재개 게이트)</div>
+                    <div id="gate-target" class="text-xl font-extrabold text-emerald-600 mt-1">$1,200.00</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">남은 거리</div>
+                    <div id="gate-distance" class="text-xl font-extrabold text-slate-900 mt-1">—</div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <span id="gate-bar-start">$1,000</span>
+                    <span id="gate-bar-pct">0.0%</span>
+                    <span id="gate-bar-end">$1,200</span>
+                </div>
+                <div class="h-3.5 mt-1 rounded-full bg-slate-200 overflow-hidden">
+                    <div id="gate-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div id="gate-status" class="text-xs text-slate-500 mt-2">불러오는 중…</div>
+            </div>
+        </div>
+
+        <!-- Trade Log -->
+        <main class="fintech-card p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4 text-emerald-600"></i>
+                    <h3 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Shadow Trade Log</h3>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full status-gray">PAPER · 페이퍼 1% 사이징</span>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <div id="month-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+                </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl top-scrollbar-wrapper">
+                <table class="log-table w-full text-left whitespace-nowrap">
+                    <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
+                        <tr>
+                            <th class="p-2 border-r border-slate-200 text-center">Date</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Ticker</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Dir</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Lev</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Ent Price</th>
+                            <th class="p-2 border-r border-slate-200 text-center">Ent Qty</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Exit Price</th>
+                            <th class="p-2 border-r border-slate-200 text-center">Exit Qty</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Final Exit Price</th>
+                            <th class="p-2 border-r border-slate-200 text-center">Final Exit Qty</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Fees ($)</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-right">Net PnL ($)</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-right">Net PnL (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="journal-tbody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+                </table>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">행을 누르면 차트와 근거·복기 노트가 열립니다. 보유 중인 포지션은 종료가 기록될 때까지 “보유 중”으로 표시됩니다.</p>
+        </main>
+    </div>
+
+    <!-- Trade detail popup (read-only) -->
+    <div id="trade-popup-modal" onclick="if (event.target === this) closeTradePopup()" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl w-[720px] max-w-[94vw] max-h-[90vh] overflow-y-auto p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <span id="trade-popup-title" class="text-sm font-extrabold text-slate-800"></span>
+                <button onclick="closeTradePopup()" class="text-slate-400 hover:text-slate-700 font-extrabold px-2 cursor-pointer">✕</button>
+            </div>
+            <div id="trade-popup-charts" class="grid grid-cols-2 gap-2"></div>
+            <div>
+                <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">근거 · 복기</div>
+                <div id="trade-popup-notes" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart lightbox -->
+    <div id="chart-lightbox" onclick="if (event.target === this) closeLightbox()" class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="max-w-[94vw] max-h-[92vh] overflow-y-auto">
+            <div id="lightbox-title" class="text-xs font-extrabold text-slate-200 mb-1"></div>
+            <img id="lightbox-img" class="w-full rounded-lg border border-slate-700" alt="">
+            <div id="lightbox-caption" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap mt-2 max-w-[900px]"></div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAuKl-vm8H0R6RHFOKBiyeARx1XxiD1kMI",
+            authDomain: "my-trading-journal-f6539.firebaseapp.com",
+            projectId: "my-trading-journal-f6539",
+            storageBucket: "my-trading-journal-f6539.firebasestorage.app",
+            messagingSenderId: "621021155604",
+            appId: "1:621021155604:web:d1b1c0688a5bba81d77201",
+            measurementId: "G-J6F2NCFYTH"
+        };
+
+        let db;
+        let isFirebaseActive = false;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            isFirebaseActive = true;
+        } catch (e) { console.log("Firebase Init Failed:", e); }
+
+        lucide.createIcons();
+
+        // Theme — same localStorage key as index.html
+        function applyTheme() {
+            const dark = localStorage.getItem('tj-theme') === 'dark';
+            document.body.classList.toggle('dark-mode', dark);
+            const btn = document.getElementById('theme-toggle');
+            if (btn) btn.innerText = dark ? '라이트 모드' : '다크 모드';
+        }
+        function toggleTheme() {
+            const dark = !document.body.classList.contains('dark-mode');
+            localStorage.setItem('tj-theme', dark ? 'dark' : 'light');
+            applyTheme();
+        }
+        applyTheme();
+
+        let monthsData = [];
+        let shadowMeta = { startEquity: 1000, gateUsd: 1200, equityUsd: 1000, gateDistanceUsd: 200, closes: 0, updatedAt: '' };
+        let activeMonthFilter = 'ALL';
+        let selectedTrade = null;
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function fmtUsd(v, digits) {
+            const n = Number(v) || 0;
+            return '$' + n.toLocaleString('en-US', { minimumFractionDigits: digits == null ? 2 : digits, maximumFractionDigits: digits == null ? 2 : digits });
+        }
+
+        // Same metrics math as index.html
+        function calculateMetrics(trade) {
+            let totalEntVal = 0, totalEntQty = 0;
+            (trade.ent || []).forEach((p, i) => { if (p > 0 && trade.entQty[i] > 0) { totalEntVal += p * trade.entQty[i]; totalEntQty += trade.entQty[i]; } });
+            let avgEnt = totalEntQty > 0 ? totalEntVal / totalEntQty : 0;
+            let totalExitVal = 0, totalExitQty = 0;
+            (trade.exit || []).forEach((p, i) => { if (p > 0 && trade.exitQty[i] > 0) { totalExitVal += p * trade.exitQty[i]; totalExitQty += trade.exitQty[i]; } });
+            let avgExit = totalExitQty > 0 ? totalExitVal / totalExitQty : 0;
+            let grossPnl = trade.dir === 'Long' ? (avgExit - avgEnt) * totalExitQty : (avgEnt - avgExit) * totalExitQty;
+            let netPnl = grossPnl - (trade.fees || 0);
+            let margin = (avgEnt * totalEntQty) / (trade.lev || 1);
+            let netPnlPct = margin > 0 ? (netPnl / margin) * 100 : 0;
+            return { netPnl, netPnlPct };
+        }
+
+        function renderGate() {
+            const start = Number(shadowMeta.startEquity) || 1000;
+            const gate = Number(shadowMeta.gateUsd) || 1200;
+            const equity = Number(shadowMeta.equityUsd != null ? shadowMeta.equityUsd : start);
+            const distance = Math.max(0, gate - equity);
+            document.getElementById('gate-start').innerText = fmtUsd(start);
+            document.getElementById('gate-equity').innerText = fmtUsd(equity);
+            document.getElementById('gate-target').innerText = fmtUsd(gate);
+            document.getElementById('gate-distance').innerText = fmtUsd(distance);
+            document.getElementById('gate-bar-start').innerText = fmtUsd(start, 0);
+            document.getElementById('gate-bar-end').innerText = fmtUsd(gate, 0);
+            const rawPct = gate > start ? ((equity - start) / (gate - start)) * 100 : 0;
+            document.getElementById('gate-bar-pct').innerText = rawPct.toFixed(1) + '%';
+            document.getElementById('gate-bar').style.width = Math.min(100, Math.max(0, rawPct)) + '%';
+
+            let open = 0, closed = 0;
+            monthsData.forEach(m => (m.trades || []).forEach(t => { if (t.status === 'open') open++; else closed++; }));
+            const upd = shadowMeta.updatedAt ? ' · 마지막 동기화 ' + shadowMeta.updatedAt.replace('T', ' ').replace('Z', ' UTC') : '';
+            document.getElementById('gate-status').innerText = equity >= gate
+                ? `게이트 도달 — 실전 재개 조건이 충족됐습니다. 종료 ${closed}건 · 보유 ${open}건${upd}`
+                : `종료 ${closed}건 · 보유 ${open}건 · 순손익 ${fmtUsd(equity - start)}${upd}`;
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('month-tabs');
+            container.innerHTML = '';
+            const mk = (name, label) => {
+                const btn = document.createElement('button');
+                btn.className = `px-2.5 py-1 text-xs rounded-lg font-bold transition shrink-0 cursor-pointer ${activeMonthFilter === name ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
+                btn.innerText = label;
+                btn.onclick = () => { activeMonthFilter = name; renderTabs(); renderJournal(); };
+                container.appendChild(btn);
+            };
+            mk('ALL', '전체');
+            monthsData.forEach(m => mk(m.name, m.name));
+        }
+
+        function renderJournal() {
+            const tbody = document.getElementById('journal-tbody');
+            tbody.innerHTML = '';
+            let rows = [];
+            monthsData.forEach(m => {
+                if (activeMonthFilter !== 'ALL' && m.name !== activeMonthFilter) return;
+                (m.trades || []).forEach(t => rows.push(t));
+            });
+            rows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || ((b.openedAtMs || 0) - (a.openedAtMs || 0)));
+
+            if (!rows.length) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td colspan="13" class="p-6 text-center text-sm text-slate-400">아직 기록된 섀도우 거래가 없습니다 — 결정 데스크가 첫 페이퍼 수용을 부킹하면 여기에 표시됩니다.</td>';
+                tbody.appendChild(tr);
+                return;
+            }
+
+            rows.forEach(t => {
+                const isOpen = t.status === 'open';
+                const m = isOpen ? { netPnl: 0, netPnlPct: 0 } : calculateMetrics(t);
+                const tr = document.createElement('tr');
+                tr.className = `border-b border-slate-200 ${isOpen ? 'row-open' : (m.netPnl < 0 ? 'row-loss' : 'row-profit')}`;
+                tr.onclick = () => openTradePopup(t);
+                const pnlColor = m.netPnl >= 0 ? 'text-emerald-600 font-bold' : 'text-pink-600 font-bold';
+                const dash = '<span class="tbl-text text-slate-400">—</span>';
+                tr.innerHTML = `
+                    <td class="p-1 border-r border-slate-200 text-center"><span class="tbl-text">${esc(t.date || '')}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold uppercase">${esc((t.pair || '').replace('/USDC', ''))}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold ${t.dir === 'Long' ? 'text-emerald-600' : 'text-pink-600'}">${esc(t.dir || '')}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text">${t.lev || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider"><span class="tbl-text">${(t.ent && t.ent[0]) || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200"><span class="tbl-text">${(t.entQty && t.entQty[0]) || ''}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider">${isOpen ? dash : `<span class="tbl-text">${(t.exit && t.exit[0]) || ''}</span>`}</td>
+                    <td class="p-1 border-r border-slate-200">${isOpen ? dash : `<span class="tbl-text">${(t.exitQty && t.exitQty[0]) || ''}</span>`}</td>
+                    <td class="p-1 border-r border-slate-200 section-divider">${isOpen ? dash : `<span class="tbl-text">${(t.exit && t.exit[1]) || ''}</span>`}</td>
+                    <td class="p-1 border-r border-slate-200">${isOpen ? dash : `<span class="tbl-text">${(t.exitQty && t.exitQty[1]) || ''}</span>`}</td>
+                    <td class="p-1 border-r border-slate-200 section-divider">${isOpen ? dash : `<span class="tbl-text text-slate-500">${t.fees || ''}</span>`}</td>
+                    <td class="p-2 border-r border-slate-200 section-divider text-right ${isOpen ? '' : pnlColor}">${isOpen ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full status-gray">보유 중</span>' : '$' + m.netPnl.toFixed(3)}</td>
+                    <td class="p-2 border-r border-slate-200 section-divider text-right ${isOpen ? '' : pnlColor}">${isOpen ? '<span class="tbl-text text-slate-400">—</span>' : m.netPnlPct.toFixed(2) + '%'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function openTradePopup(trade) {
+            selectedTrade = trade;
+            document.getElementById('trade-popup-title').innerText =
+                `${trade.pair || ''} · ${trade.dir || ''} · ${trade.date || ''}` + (trade.status === 'open' ? ' · 보유 중 (페이퍼)' : ' · 종료 (페이퍼)');
+            const grid = document.getElementById('trade-popup-charts');
+            grid.innerHTML = '';
+            let shown = 0;
+            (trade.customCharts || []).forEach((c, idx) => {
+                if (!c.img) return;
+                shown++;
+                const d = document.createElement('div');
+                d.className = 'cursor-pointer';
+                d.onclick = () => openLightbox(c);
+                d.innerHTML = `<div class="text-[10px] font-extrabold text-slate-600 mb-1">${esc(c.title || '')}</div><img src="${esc(c.img)}" class="w-full h-40 object-cover rounded-lg border border-slate-200">`;
+                grid.appendChild(d);
+            });
+            if (!shown) grid.innerHTML = '<div class="text-xs text-slate-400 col-span-2">차트 이미지 없음' + (trade.status === 'closed' ? ' — 업로드가 끝나면 여기에 표시됩니다' : '') + '</div>';
+            document.getElementById('trade-popup-notes').innerText = trade.notes || '코멘트 없음';
+            document.getElementById('trade-popup-modal').classList.remove('hidden');
+        }
+        function closeTradePopup() { document.getElementById('trade-popup-modal').classList.add('hidden'); }
+
+        function openLightbox(chart) {
+            document.getElementById('lightbox-title').innerText = chart.title || '';
+            document.getElementById('lightbox-img').src = chart.img || '';
+            document.getElementById('lightbox-caption').innerText = chart.caption || '';
+            document.getElementById('chart-lightbox').classList.remove('hidden');
+        }
+        function closeLightbox() { document.getElementById('chart-lightbox').classList.add('hidden'); }
+
+        function applyDoc(data) {
+            monthsData = (data && data.monthsData) || [];
+            shadowMeta = {
+                startEquity: data && data.startEquity != null ? data.startEquity : 1000,
+                gateUsd: data && data.gateUsd != null ? data.gateUsd : 1200,
+                equityUsd: data && data.equityUsd != null ? data.equityUsd : 1000,
+                gateDistanceUsd: data && data.gateDistanceUsd != null ? data.gateDistanceUsd : 200,
+                closes: data && data.closes != null ? data.closes : 0,
+                updatedAt: (data && data.updatedAt) || ''
+            };
+            if (activeMonthFilter !== 'ALL' && !monthsData.some(m => m.name === activeMonthFilter)) activeMonthFilter = 'ALL';
+            renderGate();
+            renderTabs();
+            renderJournal();
+        }
+
+        if (isFirebaseActive && db) {
+            db.collection("journals").doc("shadow_journal").onSnapshot(snap => {
+                if (!snap.exists) { applyDoc(null); return; }
+                applyDoc(snap.data());
+            }, err => {
+                console.warn('shadow journal load error', err);
+                document.getElementById('gate-status').innerText = '섀도우 저널을 불러오지 못했습니다 — 잠시 후 새로고침해 주세요.';
+            });
+        } else {
+            document.getElementById('gate-status').innerText = '연결을 초기화하지 못했습니다.';
+        }
+    </script>
+</body>
+</html>
