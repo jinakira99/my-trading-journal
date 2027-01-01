@@ -151,7 +151,8 @@
                 <table class="log-table w-full text-left whitespace-nowrap">
                     <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
                         <tr>
-                            <th class="p-2 border-r border-slate-200 text-center">Date</th>
+                            <th class="p-2 border-r border-slate-200 text-center">제출 데스크</th>
+                            <th class="p-2 border-r border-slate-200 section-divider text-center">Date</th>
                             <th class="p-2 border-r border-slate-200 section-divider text-center">Ticker</th>
                             <th class="p-2 border-r border-slate-200 section-divider text-center">Dir</th>
                             <th class="p-2 border-r border-slate-200 section-divider text-center">Lev</th>
@@ -309,7 +310,7 @@
 
             if (!rows.length) {
                 const tr = document.createElement('tr');
-                tr.innerHTML = '<td colspan="13" class="p-6 text-center text-sm text-slate-400">아직 기록된 섀도우 거래가 없습니다 — 결정 데스크가 첫 페이퍼 수용을 부킹하면 여기에 표시됩니다.</td>';
+                tr.innerHTML = '<td colspan="14" class="p-6 text-center text-sm text-slate-400">아직 기록된 섀도우 거래가 없습니다 — 결정 데스크가 첫 페이퍼 수용을 부킹하면 여기에 표시됩니다.</td>';
                 tbody.appendChild(tr);
                 return;
             }
@@ -323,7 +324,8 @@
                 const pnlColor = m.netPnl >= 0 ? 'text-emerald-600 font-bold' : 'text-pink-600 font-bold';
                 const dash = '<span class="tbl-text text-slate-400">—</span>';
                 tr.innerHTML = `
-                    <td class="p-1 border-r border-slate-200 text-center"><span class="tbl-text">${esc(t.date || '')}</span></td>
+                    <td class="p-1 border-r border-slate-200 text-center"><span class="tbl-text font-bold">${esc(t.desk ? t.desk + ' 제출' : '—')}</span></td>
+                    <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text">${esc(t.date || '')}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold uppercase">${esc((t.pair || '').replace('/USDC', ''))}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text font-bold ${t.dir === 'Long' ? 'text-emerald-600' : 'text-pink-600'}">${esc(t.dir || '')}</span></td>
                     <td class="p-1 border-r border-slate-200 section-divider text-center"><span class="tbl-text">${t.lev || ''}</span></td>
@@ -345,7 +347,7 @@
         function openTradePopup(trade) {
             selectedTrade = trade;
             document.getElementById('trade-popup-title').innerText =
-                `${trade.pair || ''} · ${trade.dir || ''} · ${trade.date || ''}` + (trade.status === 'open' ? ' · 보유 중 (페이퍼)' : ' · 종료 (페이퍼)');
+                `${trade.desk ? trade.desk + ' 제출 · ' : ''}${trade.pair || ''} · ${trade.dir || ''} · ${trade.date || ''}` + (trade.status === 'open' ? ' · 보유 중 (페이퍼)' : ' · 종료 (페이퍼)');
             const grid = document.getElementById('trade-popup-charts');
             grid.innerHTML = '';
             let shown = 0;
